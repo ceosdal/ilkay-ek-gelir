@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
       DEAL_FEEDS: ${{ secrets.DEAL_FEEDS }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -42,8 +43,8 @@ jobs:
           python scripts/deals_digest.py
 
           TODAY=$(date -u '+%Y-%m-%d')
-          DEAL_COUNT=$(python -c "import json; d=json.load(open(f'output/deals_{TODAY}.json')); print(d['count'])")
-          TOPIC=$(python -c "import json; d=json.load(open(f'output/content_{TODAY}.json')); print(d['topic'])")
+          DEAL_COUNT=$(TODAY="$TODAY" python -c "import json, os; d=json.load(open(f'output/deals_{os.environ[\"TODAY\"]}.json', encoding='utf-8')); print(d['count'])")
+          TOPIC=$(TODAY="$TODAY" python -c "import json, os; d=json.load(open(f'output/content_{os.environ[\"TODAY\"]}.json', encoding='utf-8')); print(d['topic'])")
 
           MSG="Otomasyon tamamlandi (${TODAY}) - Konu: ${TOPIC} - Firsat: ${DEAL_COUNT}"
           send_telegram "$MSG"
