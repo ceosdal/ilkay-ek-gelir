@@ -1,0 +1,57 @@
+﻿name: Yildiz Automation Hub
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run-pipelines:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      DEAL_FEEDS: ${{ secrets.DEAL_FEEDS }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Bagimliliklari kur
+        run: pip install -r requirements.txt
+
+      - name: Otomasyonlari calistir ve bildir
+        shell: bash
+        run: |
+          source scripts/common.sh
+          chmod +x scripts/common.sh
+
+          log "Icerik fabrikasi basladi"
+          python scripts/content_factory.py
+
+          log "Firsat tarayici basladi"
+          python scripts/deals_digest.py
+
+          TODAY=$(date -u '+%Y-%m-%d')
+          DEAL_COUNT=$(python -c "import json; d=json.load(open(f'output/deals_{TODAY}.json')); print(d['count'])")
+          TOPIC=$(python -c "import json; d=json.load(open(f'output/content_{TODAY}.json')); print(d['topic'])")
+
+          send_telegram "Otomasyon tamamlandi (${TODAY})
+- Icerik konusu: ${TOPIC}
+- Yakalanan firsat/RSS kaydi: ${DEAL_COUNT}"
+
+      - name: Ciktiları Artifact olarak sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: automation-outputs-${{ github.run_id }}
+          path: output/*.json
+          retention-days: 14
