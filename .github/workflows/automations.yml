@@ -42,16 +42,22 @@ jobs:
           log "Firsat tarayici basladi"
           python scripts/deals_digest.py
 
+          log "Yerel isletme teklif motoru basladi"
+          python scripts/lead_outreach.py
+
           TODAY=$(date -u '+%Y-%m-%d')
           DEAL_COUNT=$(TODAY="$TODAY" python -c "import json, os; d=json.load(open(f'output/deals_{os.environ[\"TODAY\"]}.json', encoding='utf-8')); print(d['count'])")
+          LEAD_COUNT=$(TODAY="$TODAY" python -c "import json, os; d=json.load(open(f'output/outreach_{os.environ[\"TODAY\"]}.json', encoding='utf-8')); print(d['count'])")
           TOPIC=$(TODAY="$TODAY" python -c "import json, os; d=json.load(open(f'output/content_{os.environ[\"TODAY\"]}.json', encoding='utf-8')); print(d['topic'])")
 
-          MSG="Otomasyon tamamlandi (${TODAY}) - Konu: ${TOPIC} - Firsat: ${DEAL_COUNT}"
+          MSG="Otomasyon tamamlandi (${TODAY}) - Konu: ${TOPIC} - Firsat: ${DEAL_COUNT} - Teklif: ${LEAD_COUNT}"
           send_telegram "$MSG"
 
       - name: Ciktiları Artifact olarak sakla
         uses: actions/upload-artifact@v4
         with:
           name: automation-outputs-${{ github.run_id }}
-          path: output/*.json
+          path: |
+            output/*.json
+            output/*.md
           retention-days: 14
