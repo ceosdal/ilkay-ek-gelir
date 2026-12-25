@@ -1,4 +1,4 @@
-﻿name: Yildiz Automation Hub
+name: Yildiz Automation Hub
 
 on:
   schedule:
@@ -45,9 +45,8 @@ jobs:
           DEAL_COUNT=$(python -c "import json; d=json.load(open(f'output/deals_{TODAY}.json')); print(d['count'])")
           TOPIC=$(python -c "import json; d=json.load(open(f'output/content_{TODAY}.json')); print(d['topic'])")
 
-          send_telegram "Otomasyon tamamlandi (${TODAY})
-- Icerik konusu: ${TOPIC}
-- Yakalanan firsat/RSS kaydi: ${DEAL_COUNT}"
+          MSG="Otomasyon tamamlandi (${TODAY}) - Konu: ${TOPIC} - Firsat: ${DEAL_COUNT}"
+          send_telegram "$MSG"
 
       - name: Ciktiları Artifact olarak sakla
         uses: actions/upload-artifact@v4
