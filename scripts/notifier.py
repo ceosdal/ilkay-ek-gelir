@@ -38,6 +38,9 @@ def build_message(manifest: dict[str, Any]) -> str:
     quarantine_count = int(gatekeeper.get('quarantine', 0) or 0)
     next_action = str(manifest.get('next_best_action', ''))
     shopier_url = str(manifest.get('shopier', {}).get('primary_product', {}).get('conversion_url', ''))
+    video_status = str(manifest.get('video_bundle', {}).get('status', 'unknown'))
+    social_count = len(manifest.get('social_publish', {}).get('results', [])) if isinstance(manifest.get('social_publish', {}).get('results', []), list) else 0
+    community_count = len(manifest.get('community_closer', {}).get('actions', [])) if isinstance(manifest.get('community_closer', {}).get('actions', []), list) else 0
 
     lines = [
         f'Günlük özet | {date}',
@@ -47,6 +50,7 @@ def build_message(manifest: dict[str, Any]) -> str:
         f'Revenue: {revenue_score} | Product: {product_name}',
         f'Lead: {lead_count} | Fırsat: {deal_count}',
         f'Gatekeeper: {gate_status} | Ready: {ready_count} | Quarantine: {quarantine_count}',
+        f'Video: {video_status} | Social: {social_count} | Community: {community_count}',
         f'Campaign: {campaign_days} gün | Learning: {learning_shift} | Healthcheck: {"OK" if health_ok else "ISSUE"}',
         f'Öncelik: {next_action}',
     ]
