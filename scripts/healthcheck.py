@@ -29,8 +29,7 @@ REQUIRED_OUTPUTS = [
     'product_factory',
     'revenue_optimizer',
     'learning_loop',
-    'shopier',
-    'gatekeeper',
+    'shopier_catalog',
     'manifest',
     'daily_summary',
 ]
