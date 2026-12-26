@@ -20,6 +20,7 @@ jobs:
   run-pipelines:
     runs-on: ubuntu-latest
     env:
+      PYTHONPATH: ${{ github.workspace }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
