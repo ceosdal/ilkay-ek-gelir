@@ -1,7 +1,7 @@
 """Auto gatekeeper for content and commerce outputs."""
 
-from .critic import evaluate_candidate
-from .gatekeeper import AutoGatekeeper, gate
+from .critic_core import evaluate_candidate
+from .gatekeeper_core import AutoGatekeeper, gate
 from .schemas import CandidateAsset, CriticReport, GateDecision, PublishCandidate
 
 __all__ = [
