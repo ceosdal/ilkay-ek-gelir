@@ -10,17 +10,21 @@ from runtime import read_json, write_json, write_text
 
 REQUIRED_OUTPUTS = [
     "brands",
+    "brand_voice",
     "signals",
     "content",
+    "content_review",
     "repurpose",
     "schedule",
     "publish_plan",
+    "campaign_plan",
     "deals",
     "outreach",
     "inbox",
     "approval_queue",
     "analytics",
     "focus_plan",
+    "strategy_report",
     "manifest",
     "daily_summary",
 ]
@@ -53,6 +57,8 @@ def healthcheck(today: str) -> dict[str, Any]:
             issues.append("manifest content topic missing")
         if len(approvals.get("pending", [])) == 0:
             warnings.append("approval queue empty")
+        if not manifest.get("content_review", {}).get("score", 0):
+            warnings.append("content review score missing")
     else:
         issues.append("manifest invalid")
 
