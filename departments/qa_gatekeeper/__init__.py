@@ -1,11 +1,12 @@
 """Auto gatekeeper for content and commerce outputs."""
 
-from .critic import CriticReport, evaluate_candidate
-from .gatekeeper import AutoGatekeeper, GateDecision
-from .schemas import CandidateAsset, PublishCandidate
+from .critic import evaluate_candidate
+from .gatekeeper import AutoGatekeeper, gate
+from .schemas import CandidateAsset, CriticReport, GateDecision, PublishCandidate
 
 __all__ = [
     "AutoGatekeeper",
+    "gate",
     "GateDecision",
     "CriticReport",
     "evaluate_candidate",
