@@ -51,7 +51,8 @@ def build_message(manifest: dict[str, Any]) -> str:
         f'Lead: {lead_count} | Fırsat: {deal_count}',
         f'Gatekeeper: {gate_status} | Ready: {ready_count} | Quarantine: {quarantine_count}',
         f'Video: {video_status} | Social: {social_count} | Community: {community_count}',
-        f'Campaign: {campaign_days} gün | Learning: {learning_shift} | Healthcheck: {"OK" if health_ok else "ISSUE"}',
+        f'Healthcheck: {'OK' if health_ok else 'ISSUE'}',
+        f'Campaign: {campaign_days} gün | Learning: {learning_shift}',
         f'Öncelik: {next_action}',
     ]
     if shopier_url:
