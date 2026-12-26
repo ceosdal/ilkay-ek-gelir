@@ -124,7 +124,7 @@ def build_product_offer(
     content: dict[str, Any],
     voice_pack: dict[str, Any] | None,
     review_pack: dict[str, Any] | None,
-    media_bundle: dict[str, Any] | None,
+    media_bundle: Any | None,
     index: int = 1,
 ) -> ShopierProduct:
     topic = _topic(content)
@@ -157,8 +157,15 @@ def build_product_offer(
     ]
     if review_score:
         includes.append(f"Kalite skoru: {review_score}")
-    if isinstance(media_bundle, dict):
-        includes.append(f"Görsel paket: {len(media_bundle.get('carousel_pngs', []))} slayt")
+
+    bundle_paths: list[str] = []
+    if media_bundle is not None:
+        for attr in ["cover_png", "story_png", "square_png", "pdf_path"]:
+            value = getattr(media_bundle, attr, "")
+            if value:
+                bundle_paths.append(str(value))
+        bundle_paths.extend([str(item) for item in getattr(media_bundle, "carousel_pngs", []) if item])
+        includes.append(f"Görsel paket: {len(bundle_paths)} varlık")
 
     page_title = f"{topic} | {audience} için hazır dijital paket"
     page_subtitle = "0 bütçeyle üret, organik olarak sat"
@@ -192,7 +199,7 @@ def build_product_offer(
         page_title=page_title,
         page_subtitle=page_subtitle,
         page_cta=page_cta,
-        bundle_paths=[],
+        bundle_paths=bundle_paths,
         performance={"content_index": index, "review_score": review_score},
     )
     return product
@@ -266,7 +273,7 @@ def sync_catalog(
     content: dict[str, Any],
     voice_pack: dict[str, Any] | None,
     review_pack: dict[str, Any] | None,
-    media_bundle: dict[str, Any] | None,
+    media_bundle: Any | None,
     index: int = 1,
     path: Path | None = None,
 ) -> dict[str, Any]:
