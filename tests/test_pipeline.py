@@ -218,7 +218,7 @@ class PipelineSmokeTests(unittest.TestCase):
                 Path('output').mkdir(parents=True, exist_ok=True)
                 manifest = {
                     'content': {'topic': 'Test'},
-                    'approvals': {'pending': []},
+                    'gatekeeper': {'status': 'quarantine'},
                     'content_quality': {'score': 90},
                 }
                 write_json(Path('output') / 'manifest_2026-01-01.json', manifest)
@@ -234,16 +234,18 @@ class PipelineSmokeTests(unittest.TestCase):
             'content': {'topic': 'Shopify magaza'},
             'focus_plan': {'top_topic': 'Shopify magaza'},
             'content_quality': {'score': 88},
-            'approvals': {'pending_count': 2},
+            'gatekeeper': {'status': 'ready_to_publish', 'ready_to_publish': 1, 'quarantine': 0},
             'outreach': {'count': 5},
             'deals': {'count': 3},
             'healthcheck': {'ok': True},
             'next_best_action': 'Kisa video ile test et.',
+            'shopier': {'primary_product': {'conversion_url': 'https://example.com'}}
         }
         message = notifier.build_message(manifest)
         self.assertIn('Shopify magaza', message)
         self.assertIn('Lead: 5', message)
         self.assertIn('Healthcheck: OK', message)
+        self.assertIn('Gatekeeper: ready_to_publish', message)
 
     def test_approval_queue_replaces_same_id(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
