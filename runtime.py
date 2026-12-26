@@ -26,6 +26,16 @@ def normalize_whitespace(text: str) -> str:
 
 
 
+def clamp_text(text: str, max_length: int) -> str:
+    value = normalize_whitespace(text)
+    if len(value) <= max_length:
+        return value
+    if max_length <= 1:
+        return value[:max_length]
+    return value[: max_length - 1].rstrip() + '…'
+
+
+
 def slugify(text: str) -> str:
     value = normalize_whitespace(str(text or '')).lower()
     value = unicodedata.normalize('NFKD', value)
