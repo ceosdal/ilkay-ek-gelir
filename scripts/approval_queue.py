@@ -21,15 +21,24 @@ def save_queue(items: list[dict[str, Any]]) -> None:
 
 def add_item(item: dict[str, Any]) -> dict[str, Any]:
     queue = load_queue()
-    item = {
-        "id": item.get("id") or f"item-{len(queue)+1}",
+    item_id = str(item.get("id") or f"item-{len(queue)+1}")
+    normalized = {
+        "id": item_id,
         "created_at": item.get("created_at") or datetime.datetime.utcnow().isoformat() + "Z",
         "status": item.get("status", "pending"),
         **item,
     }
-    queue.append(item)
+
+    replaced = False
+    for index, existing in enumerate(queue):
+        if str(existing.get("id")) == item_id:
+            queue[index] = normalized
+            replaced = True
+            break
+    if not replaced:
+        queue.append(normalized)
     save_queue(queue[-500:])
-    return item
+    return normalized
 
 
 def mark_item(item_id: str, status: str, note: str | None = None) -> bool:
