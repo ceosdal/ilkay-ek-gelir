@@ -20,11 +20,14 @@ def validate(today: str) -> dict[str, Any]:
 
     required_sections = [
         "brands",
+        "brand_voice",
         "signals",
         "content",
+        "content_review",
         "repurpose",
         "schedule",
         "publish_plan",
+        "campaign_plan",
         "deals",
         "outreach",
         "inbox",
@@ -32,6 +35,7 @@ def validate(today: str) -> dict[str, Any]:
         "analytics",
         "focus_plan",
         "healthcheck",
+        "strategy_report",
     ]
     for section in required_sections:
         _assert(section in manifest, f"manifest missing section: {section}")
@@ -41,6 +45,10 @@ def validate(today: str) -> dict[str, Any]:
     approvals = manifest.get("approvals", {})
     focus_plan = manifest.get("focus_plan", {})
     healthcheck = manifest.get("healthcheck", {})
+    campaign_plan = manifest.get("campaign_plan", {})
+    brand_voice = manifest.get("brand_voice", {})
+    content_review = manifest.get("content_review", {})
+    strategy_report = manifest.get("strategy_report", {})
 
     _assert(isinstance(content, dict), "content section invalid")
     _assert(bool(content.get("topic")), "content topic missing")
@@ -54,6 +62,11 @@ def validate(today: str) -> dict[str, Any]:
     _assert(isinstance(focus_plan.get("plan", []), list), "focus plan invalid")
     _assert(len(focus_plan.get("plan", [])) == 7, "focus plan should contain 7 days")
     _assert("ok" in healthcheck, "healthcheck missing ok flag")
+    _assert(isinstance(campaign_plan.get("campaign", []), list), "campaign plan invalid")
+    _assert(len(campaign_plan.get("campaign", [])) == 7, "campaign plan should contain 7 days")
+    _assert(isinstance(brand_voice, dict), "brand voice invalid")
+    _assert(isinstance(content_review, dict), "content review invalid")
+    _assert(isinstance(strategy_report, dict), "strategy report invalid")
 
     return {
         "date": today,
@@ -62,7 +75,10 @@ def validate(today: str) -> dict[str, Any]:
         "publish_item_count": len(publish_plan.get("items", [])),
         "approval_pending": len(approvals.get("pending", [])),
         "focus_days": len(focus_plan.get("plan", [])),
+        "campaign_days": len(campaign_plan.get("campaign", [])),
         "healthcheck_ok": bool(healthcheck.get("ok", False)),
+        "content_review_score": int(content_review.get("score", 0) or 0),
+        "strategy_score": int(strategy_report.get("score", 0) or 0),
     }
 
 
@@ -85,7 +101,10 @@ def main() -> None:
                 f"- publish items: {result['publish_item_count']}",
                 f"- approval pending: {result['approval_pending']}",
                 f"- focus days: {result['focus_days']}",
+                f"- campaign days: {result['campaign_days']}",
                 f"- healthcheck ok: {result['healthcheck_ok']}",
+                f"- content review score: {result['content_review_score']}",
+                f"- strategy score: {result['strategy_score']}",
             ]
         )
         + "\n",
