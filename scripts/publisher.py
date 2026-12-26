@@ -56,6 +56,7 @@ def build_publish_plan(content: dict[str, Any], schedule: dict[str, Any], repurp
     return {
         "topic": content.get("topic", ""),
         "format": content.get("format", "short_video"),
+        "item_count": len(items),
         "items": items,
         "repurpose_preview": repurpose,
     }
