@@ -7,7 +7,6 @@ __all__ = [
     'build_media_bundle',
     'build_video_bundle',
     'build_pdf_kit',
-    'build_carousel_bundle',
     'build_subtitles',
     'render_vertical_video',
     'render_carousel_bundle',
