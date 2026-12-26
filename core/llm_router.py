@@ -7,7 +7,7 @@ import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import requests
 from pydantic import BaseModel, Field
@@ -49,6 +49,7 @@ class LLMRouter:
 
     def __init__(self, trace_dir: Path | None = None) -> None:
         self.trace_dir = trace_dir or (STATE_DIR / "llm_traces")
+        self.output_trace_dir = OUTPUT_DIR / "llm_traces"
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": "ilkay-ek-gelir/1.0"})
         self.providers = self._provider_chain()
@@ -71,10 +72,11 @@ class LLMRouter:
         return chain
 
     def _append_trace(self, record: LLMCallRecord) -> None:
-        self.trace_dir.mkdir(parents=True, exist_ok=True)
-        day_file = self.trace_dir / f"llm_calls_{datetime.utcnow().date().isoformat()}.jsonl"
-        with day_file.open("a", encoding="utf-8") as handle:
-            handle.write(record.model_dump_json(ensure_ascii=False) + "\n")
+        for folder in [self.trace_dir, self.output_trace_dir]:
+            folder.mkdir(parents=True, exist_ok=True)
+            day_file = folder / f"llm_calls_{datetime.utcnow().date().isoformat()}.jsonl"
+            with day_file.open("a", encoding="utf-8") as handle:
+                handle.write(record.model_dump_json(ensure_ascii=False) + "\n")
 
     def _estimate_tokens(self, text: str) -> int:
         return max(1, len(text) // 4)
@@ -291,7 +293,6 @@ class LLMRouter:
                         trace.append(repaired_record)
                         return RouterResponse(text=repaired_text, data=parsed, provider=provider, model=model, repaired=True, trace=trace)
 
-                    # model-based repair retry
                     attempt_prompt = self._repair_prompt(raw, schema_hint=schema_hint)
                     attempt_system = "You are a JSON repair assistant. Return only valid JSON."
                     continue
