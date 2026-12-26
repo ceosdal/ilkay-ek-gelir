@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +12,8 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import approval_queue
+import focus_planner
+import healthcheck
 import platform_adapters
 import quality_gate
 import repurpose_engine
@@ -77,6 +80,42 @@ class PipelineSmokeTests(unittest.TestCase):
         self.assertEqual(schedule_rows[0]["date"], "2026-01-01")
         self.assertEqual(schedule_rows[-1]["date"], "2026-01-05")
 
+    def test_focus_plan_contains_seven_days(self) -> None:
+        analytics = {
+            "top_topics": [("Shopify magaza", 3)],
+            "top_sectors": [("E-ticaret", 4)],
+            "top_signal_sources": [("feed-1", 2)],
+            "recommendation": "Tek konuya yüklen.",
+        }
+        manifest = {
+            "date": "2026-01-01",
+            "content": {"topic": "Shopify magaza"},
+            "outreach": {"count": 4},
+            "deals": {"count": 2},
+        }
+        plan = focus_planner.build_focus_plan(analytics, manifest)
+        self.assertEqual(len(plan["plan"]), 7)
+        self.assertEqual(plan["top_topic"], "Shopify magaza")
+        self.assertEqual(plan["top_sector"], "E-ticaret")
+
+    def test_healthcheck_reports_missing_outputs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_cwd = os.getcwd()
+            os.chdir(tmpdir)
+            try:
+                Path("output").mkdir(parents=True, exist_ok=True)
+                manifest = {
+                    "content": {"topic": "Test"},
+                    "approvals": {"pending": []},
+                    "content_quality": {"score": 90},
+                }
+                write_json(Path("output") / "manifest_2026-01-01.json", manifest)
+                result = healthcheck.healthcheck("2026-01-01")
+                self.assertFalse(result["ok"])
+                self.assertIn("missing: brands", result["issues"])
+            finally:
+                os.chdir(old_cwd)
+
     def test_approval_queue_replaces_same_id(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             old_path = approval_queue.QUEUE_PATH
@@ -95,10 +134,12 @@ class PipelineSmokeTests(unittest.TestCase):
             old_path = state_store.STATE_FILES["signals"]
             state_store.STATE_FILES["signals"] = Path(tmpdir) / "signals.json"
             try:
-                state_store.remember_signals([
-                    {"title": "Trend A", "source": "feed-1"},
-                    {"title": "Trend A", "source": "feed-1"},
-                ])
+                state_store.remember_signals(
+                    [
+                        {"title": "Trend A", "source": "feed-1"},
+                        {"title": "Trend A", "source": "feed-1"},
+                    ]
+                )
                 stored = state_store.load_state("signals", [])
                 self.assertEqual(len(stored), 1)
             finally:
