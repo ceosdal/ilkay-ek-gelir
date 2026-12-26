@@ -27,10 +27,13 @@ jobs:
           python-version: '3.11'
       - name: Run smart 15-min Facebook promo scheduler
         run: python scripts/publish_facebook_promo.py
-      - name: Save last published slot
+      - name: Save last published slot (conflict-safe)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/fb_last_slot.json || true
-          git commit -m "chore: update last Facebook promo slot" || true
-          git push || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update last Facebook promo slot"
+            git pull --rebase origin main || true
+            git push origin main || true
+          fi

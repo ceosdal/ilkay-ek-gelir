@@ -22,10 +22,13 @@ jobs:
         with:
           name: daily-leads-csv
           path: output/daily_leads/*.csv
-      - name: Save seen leads history
+      - name: Save seen leads history (conflict-safe)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/seen_leads.json output/daily_leads/ || true
-          git commit -m "chore: update daily analyzed business leads" || true
-          git push || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update daily analyzed business leads"
+            git pull --rebase origin main || true
+            git push origin main || true
+          fi
