@@ -25,8 +25,11 @@ def build_message(manifest: dict[str, Any]) -> str:
     approvals = manifest.get('approvals', {}).get('pending_count', 0)
     lead_count = manifest.get('outreach', {}).get('count', 0)
     deal_count = manifest.get('deals', {}).get('count', 0)
+    revenue_score = manifest.get('revenue_optimizer', {}).get('revenue_score', 0)
+    product_name = manifest.get('product_factory', {}).get('primary_product', {}).get('name', 'yok')
     campaign_days = len(manifest.get('campaign_plan', {}).get('campaign', [])) if isinstance(manifest.get('campaign_plan', {}).get('campaign', []), list) else 0
     strategy_score = manifest.get('strategy_report', {}).get('score', 0)
+    learning_shift = manifest.get('learning_loop', {}).get('focus_shift', 'yok')
     health_ok = bool(manifest.get('healthcheck', {}).get('ok', False))
     next_action = str(manifest.get('next_best_action', ''))
 
@@ -35,8 +38,9 @@ def build_message(manifest: dict[str, Any]) -> str:
         f'Konu: {topic}',
         f'Odak: {focus}',
         f'Kalite: {content_score} | Review: {review_score} | Strategy: {strategy_score}',
+        f'Revenue: {revenue_score} | Product: {product_name}',
         f'Lead: {lead_count} | Fırsat: {deal_count} | Approval: {approvals}',
-        f'Campaign: {campaign_days} gün | Healthcheck: {"OK" if health_ok else "ISSUE"}',
+        f'Campaign: {campaign_days} gün | Learning: {learning_shift} | Healthcheck: {"OK" if health_ok else "ISSUE"}',
         f'Öncelik: {next_action}',
     ]
     return '\n'.join(lines)
