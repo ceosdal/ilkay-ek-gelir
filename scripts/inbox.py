@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from runtime import clamp_text, ensure_dir, normalize_whitespace, read_json, write_json, write_text
+from state_store import remember_inbox
 
 
 KEYWORDS = {
@@ -95,6 +96,7 @@ def main() -> None:
     processed.sort(key=lambda item: item.get("classification", {}).get("confidence", 0), reverse=True)
 
     payload = {"date": today, "count": len(processed), "messages": processed}
+    remember_inbox(processed)
     out_dir = ensure_dir(Path("output"))
     json_path = out_dir / f"inbox_{today}.json"
     md_path = out_dir / f"inbox_{today}.md"
