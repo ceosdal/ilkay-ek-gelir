@@ -71,8 +71,8 @@ def parse_model_payload(text: str, topic: str) -> dict[str, Any]:
 def generate_with_gemini(topic: str, api_key: str) -> tuple[dict[str, Any], str]:
     models = [
         os.getenv("GEMINI_MODEL", "").strip(),
-        "gemini-2.0-flash",
-        "gemini-1.5-flash",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
     ]
     models = [m for i, m in enumerate(models) if m and m not in models[:i]]
 
