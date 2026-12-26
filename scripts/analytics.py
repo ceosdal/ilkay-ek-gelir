@@ -42,22 +42,30 @@ def main() -> None:
 
     recent_runs = runs[-14:] if isinstance(runs, list) else []
     avg_content_score = _score_average(recent_runs, "content_quality")
+    avg_review_score = _score_average(recent_runs, "content_review_score")
     avg_deals = round(sum(float(item.get("deals_count", 0) or 0) for item in recent_runs) / len(recent_runs), 2) if recent_runs else 0.0
     avg_leads = round(sum(float(item.get("lead_count", 0) or 0) for item in recent_runs) / len(recent_runs), 2) if recent_runs else 0.0
+    avg_campaign_days = round(sum(float(item.get("campaign_days", 0) or 0) for item in recent_runs) / len(recent_runs), 2) if recent_runs else 0.0
+
+    recommendation = "En guclu sinyal, en yuksek quality score alan konu ve sektöre odaklan; sonraki 7 gunu onun etrafinda kur."
+    if avg_review_score and avg_review_score < avg_content_score:
+        recommendation = "Content review puani content quality'nin altinda; hook ve CTA'yi daha netlestir."
 
     payload = {
         "date": today,
         "14d": {
             "run_count": len(recent_runs),
             "avg_content_score": avg_content_score,
+            "avg_review_score": avg_review_score,
             "avg_deals": avg_deals,
             "avg_leads": avg_leads,
+            "avg_campaign_days": avg_campaign_days,
         },
         "top_topics": topic_counter.most_common(10),
         "top_sectors": sector_counter.most_common(10),
         "top_signal_sources": source_counter.most_common(10),
         "top_deal_titles": deal_titles.most_common(10),
-        "recommendation": "En guclu sinyal, en yuksek quality score alan konu ve sektöre odaklan; sonraki 7 gunu onun etrafinda kur.",
+        "recommendation": recommendation,
     }
 
     out_dir = ensure_dir(Path("output"))
@@ -67,8 +75,10 @@ def main() -> None:
 
     lines = [f"# Analytics Snapshot ({today})\n"]
     lines.append(f"- 14 gun ortalama icerik skoru: {avg_content_score}")
+    lines.append(f"- 14 gun ortalama review skoru: {avg_review_score}")
     lines.append(f"- 14 gun ortalama fırsat sayisi: {avg_deals}")
-    lines.append(f"- 14 gun ortalama lead sayisi: {avg_leads}\n")
+    lines.append(f"- 14 gun ortalama lead sayisi: {avg_leads}")
+    lines.append(f"- 14 gun ortalama kampanya gün sayisi: {avg_campaign_days}\n")
     lines.append("## Top Topics")
     for topic, count in payload["top_topics"][:10]:
         lines.append(f"- {topic}: {count}")
