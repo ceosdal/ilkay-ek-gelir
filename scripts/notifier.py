@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+from runtime import read_json, write_text
+
+
+def _load_manifest(today: str) -> dict[str, Any]:
+    manifest = read_json(Path('output') / f'manifest_{today}.json', {})
+    return manifest if isinstance(manifest, dict) else {}
+
+
+def build_message(manifest: dict[str, Any]) -> str:
+    date = str(manifest.get('date', datetime.date.today().isoformat()))
+    topic = str(manifest.get('content', {}).get('topic', 'yok'))
+    focus = str(manifest.get('focus_plan', {}).get('top_topic', topic))
+    content_score = manifest.get('content_quality', {}).get('score', 0)
+    approvals = manifest.get('approvals', {}).get('pending_count', 0)
+    lead_count = manifest.get('outreach', {}).get('count', 0)
+    deal_count = manifest.get('deals', {}).get('count', 0)
+    health_ok = bool(manifest.get('healthcheck', {}).get('ok', False))
+    next_action = str(manifest.get('next_best_action', ''))
+
+    lines = [
+        f'Günlük özet | {date}',
+        f'Konu: {topic}',
+        f'Odak: {focus}',
+        f'Kalite: {content_score}',
+        f'Lead: {lead_count} | Fırsat: {deal_count} | Approval: {approvals}',
+        f'Healthcheck: {"OK" if health_ok else "ISSUE"}',
+        f'Öncelik: {next_action}',
+    ]
+    return '\n'.join(lines)
+
+
+def send_telegram(message: str, token: str, chat_id: str) -> bool:
+    payload = urllib.parse.urlencode(
+        {
+            'chat_id': chat_id,
+            'text': message,
+            'disable_web_page_preview': 'true',
+        }
+    ).encode('utf-8')
+    req = urllib.request.Request(
+        f'https://api.telegram.org/bot{token}/sendMessage',
+        data=payload,
+        headers={'Content-Type': 'application/x-www-form-urlencoded'},
+        method='POST',
+    )
+    with urllib.request.urlopen(req, timeout=20) as response:
+        return 200 <= getattr(response, 'status', 200) < 300
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description='Send a compact delivery summary.')
+    parser.add_argument('--date', default=datetime.date.today().isoformat(), help='Processing date in YYYY-MM-DD format.')
+    args = parser.parse_args()
+
+    manifest = _load_manifest(args.date)
+    message = build_message(manifest)
+
+    out_dir = Path('output')
+    out_dir.mkdir(parents=True, exist_ok=True)
+    txt_path = out_dir / f'notify_{args.date}.txt'
+    md_path = out_dir / f'notify_{args.date}.md'
+    txt_path.write_text(message, encoding='utf-8')
+    write_text(md_path, '# Notify\n\n' + message.replace('\n', '\n\n') + '\n')
+
+    token = os.getenv('TELEGRAM_BOT_TOKEN', '').strip()
+    chat_id = os.getenv('TELEGRAM_CHAT_ID', '').strip()
+    if not token or not chat_id:
+        print(f'[skip] Telegram secret eksik. Yerel özet yazildi: {txt_path}')
+        return
+
+    try:
+        ok = send_telegram(message, token, chat_id)
+        print(f'[ok] Telegram gönderildi: {ok}')
+    except Exception as exc:
+        fallback = out_dir / f'notify_{args.date}_error.txt'
+        fallback.write_text(str(exc), encoding='utf-8')
+        print(f'[warn] Telegram gönderilemedi: {exc}')
+
+
+if __name__ == '__main__':
+    main()
