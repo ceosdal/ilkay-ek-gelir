@@ -106,7 +106,7 @@ def _score_brand_voice(candidate: PublishCandidate, voice_pack: dict[str, Any] |
         score -= 20
         issues.append("İçerik kısa")
 
-    return max(0, min(100, score)), issues
+    return max(0, min(100, int(round(score)))), issues
 
 
 
@@ -138,7 +138,7 @@ def _score_language(text: str) -> tuple[int, list[str]]:
         score -= 10
         issues.append("Tekrarlı ifade riski")
 
-    return max(0, min(100, score)), issues
+    return max(0, min(100, int(round(score)))), issues
 
 
 
@@ -148,7 +148,7 @@ def _score_spam(text: str) -> tuple[int, list[str]]:
     for pattern in SPAM_PATTERNS:
         if re.search(pattern, normalized, flags=re.IGNORECASE):
             hits.append(pattern)
-    return len(hits), [f"Spam paterni: {pattern}" for pattern in hits]
+    return int(len(hits)), [f"Spam paterni: {pattern}" for pattern in hits]
 
 
 
@@ -165,7 +165,7 @@ def _score_hallucination(candidate: PublishCandidate) -> tuple[int, list[str]]:
         score += 1
         issues.append("Abartılı/kanıtsız ifade")
 
-    return score, issues
+    return int(score), issues
 
 
 
@@ -194,14 +194,14 @@ def evaluate_candidate(candidate: PublishCandidate, voice_pack: dict[str, Any] |
     hallucination_hits, hallucination_issues = _score_hallucination(candidate)
     link_health_score, link_issues = _check_links(candidate.links)
 
-    overall = round(
+    overall = int(round(
         (brand_voice_score * 0.35)
         + (language_score * 0.35)
         + ((100 - min(spam_hits * 10, 100)) * 0.10)
         + ((100 - min(hallucination_hits * 50, 100)) * 0.10)
         + (link_health_score * 0.10),
-        2,
-    )
+        0,
+    ))
 
     issues = brand_voice_issues + language_issues + spam_issues + hallucination_issues + link_issues
     passed = (
