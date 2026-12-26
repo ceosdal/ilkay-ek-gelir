@@ -18,6 +18,7 @@ SCRIPTS = [
     "content_factory.py",
     "repurpose_engine.py",
     "scheduler.py",
+    "publisher.py",
     "deals_digest.py",
     "lead_outreach.py",
     "inbox.py",
@@ -47,6 +48,7 @@ def build_summary_md(manifest: dict[str, Any]) -> str:
     lines.append(f"- Icerik kalite puani: {manifest.get('content_quality', {}).get('score', 0)}")
     lines.append(f"- Firsat sayisi: {manifest.get('deals', {}).get('count', 0)}")
     lines.append(f"- Teklif sayisi: {manifest.get('outreach', {}).get('count', 0)}")
+    lines.append(f"- Publish item sayisi: {manifest.get('publish_plan', {}).get('item_count', 0)}")
     lines.append(f"- Inbox kaydi: {manifest.get('inbox', {}).get('count', 0)}")
     lines.append(f"- Bekleyen approval: {manifest.get('approvals', {}).get('pending_count', 0)}")
     lines.append(f"- Toplam not: {manifest.get('overall_note', '')}")
@@ -84,7 +86,7 @@ def summarize_deals(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return scored
 
 
-def seed_approval_queue(content: dict[str, Any], repurpose: dict[str, Any], schedule: dict[str, Any], inbox: dict[str, Any], signals: dict[str, Any], leads: dict[str, Any]) -> list[dict[str, Any]]:
+def seed_approval_queue(content: dict[str, Any], repurpose: dict[str, Any], schedule: dict[str, Any], inbox: dict[str, Any], signals: dict[str, Any], leads: dict[str, Any], publish_plan: dict[str, Any]) -> list[dict[str, Any]]:
     seeded: list[dict[str, Any]] = []
 
     platform_variants = content.get("platform_variants", {}) if isinstance(content, dict) else {}
@@ -160,6 +162,18 @@ def seed_approval_queue(content: dict[str, Any], repurpose: dict[str, Any], sche
             )
         )
 
+    if isinstance(publish_plan, dict):
+        seeded.append(
+            queue_add_item(
+                {
+                    "id": f"publish-{len(seeded)+1}",
+                    "type": "publish",
+                    "title": "Publish-ready bundle",
+                    "preview": f"{len(publish_plan.get('items', [])) if isinstance(publish_plan.get('items', []), list) else 0} platform item",
+                }
+            )
+        )
+
     if isinstance(inbox, dict):
         first_msg = (inbox.get("messages", []) if isinstance(inbox.get("messages", []), list) else [])[:1]
         for msg in first_msg:
@@ -204,6 +218,7 @@ def main() -> None:
     content = load_today_json("content", today)
     repurpose = load_today_json("repurpose", today)
     schedule = load_today_json("schedule", today)
+    publish_plan = load_today_json("publish_plan", today)
     deals = load_today_json("deals", today)
     outreach = load_today_json("outreach", today)
     inbox = load_today_json("inbox", today)
@@ -224,7 +239,7 @@ def main() -> None:
     if isinstance(inbox, dict) and inbox.get("messages"):
         remember_inbox(inbox.get("messages", []))
 
-    seeded_approvals = seed_approval_queue(content, repurpose, schedule, inbox, signals, outreach)
+    seeded_approvals = seed_approval_queue(content, repurpose, schedule, inbox, signals, outreach, publish_plan)
     approval_summary = build_approval_summary()
 
     warnings: list[str] = []
@@ -264,6 +279,7 @@ def main() -> None:
         "content_quality": content_quality,
         "repurpose": repurpose,
         "schedule": schedule,
+        "publish_plan": publish_plan,
         "deals": {**deals, "items": scored_deals, "count": deal_count},
         "outreach": {**outreach, "leads": scored_leads, "count": lead_count},
         "inbox": inbox,
