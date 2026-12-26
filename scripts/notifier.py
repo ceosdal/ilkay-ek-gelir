@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import json
 import os
 import urllib.parse
 import urllib.request
@@ -22,9 +21,12 @@ def build_message(manifest: dict[str, Any]) -> str:
     topic = str(manifest.get('content', {}).get('topic', 'yok'))
     focus = str(manifest.get('focus_plan', {}).get('top_topic', topic))
     content_score = manifest.get('content_quality', {}).get('score', 0)
+    review_score = manifest.get('content_review', {}).get('score', 0)
     approvals = manifest.get('approvals', {}).get('pending_count', 0)
     lead_count = manifest.get('outreach', {}).get('count', 0)
     deal_count = manifest.get('deals', {}).get('count', 0)
+    campaign_days = len(manifest.get('campaign_plan', {}).get('campaign', [])) if isinstance(manifest.get('campaign_plan', {}).get('campaign', []), list) else 0
+    strategy_score = manifest.get('strategy_report', {}).get('score', 0)
     health_ok = bool(manifest.get('healthcheck', {}).get('ok', False))
     next_action = str(manifest.get('next_best_action', ''))
 
@@ -32,9 +34,9 @@ def build_message(manifest: dict[str, Any]) -> str:
         f'Günlük özet | {date}',
         f'Konu: {topic}',
         f'Odak: {focus}',
-        f'Kalite: {content_score}',
+        f'Kalite: {content_score} | Review: {review_score} | Strategy: {strategy_score}',
         f'Lead: {lead_count} | Fırsat: {deal_count} | Approval: {approvals}',
-        f'Healthcheck: {"OK" if health_ok else "ISSUE"}',
+        f'Campaign: {campaign_days} gün | Healthcheck: {"OK" if health_ok else "ISSUE"}',
         f'Öncelik: {next_action}',
     ]
     return '\n'.join(lines)
