@@ -12,6 +12,9 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import approval_queue
+import brand_voice
+import campaign_planner
+import content_review
 import focus_planner
 import healthcheck
 import notifier
@@ -20,6 +23,7 @@ import quality_gate
 import repurpose_engine
 import scheduler
 import state_store
+import strategy_report
 from runtime import write_json
 
 
@@ -41,6 +45,17 @@ class PipelineSmokeTests(unittest.TestCase):
         self.assertTrue(variants["instagram"]["caption"])
         self.assertTrue(variants["linkedin"]["caption"])
 
+    def test_brand_voice_builds_consistent_voice(self) -> None:
+        voice = brand_voice.build_voice(
+            [
+                {"brand_name": "Velrix", "industry": "AI", "voice": "premium ve net", "active": "true"},
+                {"brand_name": "Velrix Media", "industry": "Marketing", "voice": "samimi", "active": "false"},
+            ]
+        )
+        self.assertIn("premium", voice["tone"].lower())
+        self.assertEqual(voice["active_brand_count"], 1)
+        self.assertGreaterEqual(len(voice["hooks"]), 1)
+
     def test_quality_gate_detects_spam_and_scores_content(self) -> None:
         payload = {
             "script": "Bedava hizli para kazan. Simdi satin al.",
@@ -51,6 +66,19 @@ class PipelineSmokeTests(unittest.TestCase):
         scored = quality_gate.score_content(payload)
         self.assertLess(scored["score"], 100)
         self.assertTrue(any("Spam" in warning or "spam" in warning.lower() for warning in scored["warnings"]))
+
+    def test_content_review_flags_voice_mismatch(self) -> None:
+        content = {
+            "topic": "Shopify magaza",
+            "script": "Bu bir test metnidir ve yeterince uzundur.",
+            "caption": "Kisa ve net bir metin.",
+            "cta": "Baglantiyi incele.",
+            "hashtags": ["#shopify"],
+        }
+        voice = {"avoid": ["spam dili"], "tone": "güven veren, net"}
+        result = content_review.review(content, voice)
+        self.assertIn("score", result)
+        self.assertGreaterEqual(result["score"], 0)
 
     def test_repurpose_bundle_has_core_sections(self) -> None:
         bundle = repurpose_engine.build_repurpose_bundle(
@@ -98,6 +126,36 @@ class PipelineSmokeTests(unittest.TestCase):
         self.assertEqual(len(plan["plan"]), 7)
         self.assertEqual(plan["top_topic"], "Shopify magaza")
         self.assertEqual(plan["top_sector"], "E-ticaret")
+
+    def test_campaign_plan_contains_seven_days(self) -> None:
+        manifest = {
+            "date": "2026-01-01",
+            "content": {"topic": "Shopify magaza"},
+            "focus_plan": {"top_topic": "Shopify magaza", "top_sector": "E-ticaret"},
+            "analytics": {"recommendation": "Tek konuya yüklen."},
+        }
+        voice_pack = {"voice": {"tone": "güven veren, net"}}
+        review_pack = {"score": 87}
+        plan = campaign_planner.build_campaign(manifest, voice_pack, review_pack)
+        self.assertEqual(len(plan["campaign"]), 7)
+        self.assertEqual(plan["review_score"], 87)
+
+    def test_strategy_report_combines_layers(self) -> None:
+        manifest = {
+            "date": "2026-01-01",
+            "content": {"topic": "Shopify magaza"},
+            "focus_plan": {"top_topic": "Shopify magaza", "top_sector": "E-ticaret"},
+            "approvals": {"pending_count": 2},
+            "healthcheck": {"ok": True},
+            "warnings": [],
+        }
+        brand = {"voice": {"tone": "güven veren, net"}}
+        review = {"score": 82}
+        campaign = {"campaign": [{"platform": "Instagram", "theme": "Hook"}]}
+        report = strategy_report.build_report(manifest, brand, review, campaign)
+        self.assertIn("score", report)
+        self.assertGreaterEqual(report["score"], 0)
+        self.assertIn("next_steps", report)
 
     def test_healthcheck_reports_missing_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
