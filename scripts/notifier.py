@@ -11,9 +11,11 @@ from typing import Any
 from runtime import read_json, write_text
 
 
+
 def _load_manifest(today: str) -> dict[str, Any]:
     manifest = read_json(Path('output') / f'manifest_{today}.json', {})
     return manifest if isinstance(manifest, dict) else {}
+
 
 
 def build_message(manifest: dict[str, Any]) -> str:
@@ -22,16 +24,20 @@ def build_message(manifest: dict[str, Any]) -> str:
     focus = str(manifest.get('focus_plan', {}).get('top_topic', topic))
     content_score = manifest.get('content_quality', {}).get('score', 0)
     review_score = manifest.get('content_review', {}).get('score', 0)
-    approvals = manifest.get('approvals', {}).get('pending_count', 0)
     lead_count = manifest.get('outreach', {}).get('count', 0)
     deal_count = manifest.get('deals', {}).get('count', 0)
     revenue_score = manifest.get('revenue_optimizer', {}).get('revenue_score', 0)
-    product_name = manifest.get('product_factory', {}).get('primary_product', {}).get('name', 'yok')
+    product_name = manifest.get('shopier', {}).get('primary_product', {}).get('name', manifest.get('product_factory', {}).get('primary_product', {}).get('name', 'yok'))
     campaign_days = len(manifest.get('campaign_plan', {}).get('campaign', [])) if isinstance(manifest.get('campaign_plan', {}).get('campaign', []), list) else 0
     strategy_score = manifest.get('strategy_report', {}).get('score', 0)
     learning_shift = manifest.get('learning_loop', {}).get('focus_shift', 'yok')
     health_ok = bool(manifest.get('healthcheck', {}).get('ok', False))
+    gatekeeper = manifest.get('gatekeeper', {}) if isinstance(manifest.get('gatekeeper', {}), dict) else {}
+    gate_status = str(gatekeeper.get('status', 'unknown'))
+    ready_count = int(gatekeeper.get('ready_to_publish', 0) or 0)
+    quarantine_count = int(gatekeeper.get('quarantine', 0) or 0)
     next_action = str(manifest.get('next_best_action', ''))
+    shopier_url = str(manifest.get('shopier', {}).get('primary_product', {}).get('conversion_url', ''))
 
     lines = [
         f'Günlük özet | {date}',
@@ -39,11 +45,15 @@ def build_message(manifest: dict[str, Any]) -> str:
         f'Odak: {focus}',
         f'Kalite: {content_score} | Review: {review_score} | Strategy: {strategy_score}',
         f'Revenue: {revenue_score} | Product: {product_name}',
-        f'Lead: {lead_count} | Fırsat: {deal_count} | Approval: {approvals}',
+        f'Lead: {lead_count} | Fırsat: {deal_count}',
+        f'Gatekeeper: {gate_status} | Ready: {ready_count} | Quarantine: {quarantine_count}',
         f'Campaign: {campaign_days} gün | Learning: {learning_shift} | Healthcheck: {"OK" if health_ok else "ISSUE"}',
         f'Öncelik: {next_action}',
     ]
+    if shopier_url:
+        lines.append(f'Shopier: {shopier_url}')
     return '\n'.join(lines)
+
 
 
 def send_telegram(message: str, token: str, chat_id: str) -> bool:
@@ -62,6 +72,7 @@ def send_telegram(message: str, token: str, chat_id: str) -> bool:
     )
     with urllib.request.urlopen(req, timeout=20) as response:
         return 200 <= getattr(response, 'status', 200) < 300
+
 
 
 def main() -> None:
