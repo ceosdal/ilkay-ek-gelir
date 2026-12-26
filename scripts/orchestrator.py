@@ -29,9 +29,9 @@ SCRIPTS = [
 ]
 
 
-def run_script(script_name: str) -> None:
+def run_script(script_name: str, *args: str) -> None:
     script_path = REPO_ROOT / "scripts" / script_name
-    subprocess.run([sys.executable, str(script_path)], check=True, cwd=str(REPO_ROOT))
+    subprocess.run([sys.executable, str(script_path), *args], check=True, cwd=str(REPO_ROOT))
 
 
 def load_today_json(prefix: str, today: str) -> dict[str, Any]:
@@ -304,6 +304,15 @@ def main() -> None:
     summary_path = OUTPUT_DIR / f"daily_summary_{today}.md"
     write_json(manifest_path, manifest)
     write_text(summary_path, build_summary_md(manifest))
+
+    try:
+        run_script("notifier.py", "--date", today)
+    except subprocess.CalledProcessError as exc:
+        warnings.append(f"notifier calisamadi: exit={exc.returncode}")
+    except Exception as exc:
+        warnings.append(f"notifier calisamadi: {exc}")
+        manifest["warnings"] = warnings
+        write_json(manifest_path, manifest)
 
     append_run(
         {
