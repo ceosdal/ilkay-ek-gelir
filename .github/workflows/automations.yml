@@ -23,8 +23,10 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+      GEMINI_MODELS: ${{ secrets.GEMINI_MODELS }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GROQ_MODEL: ${{ secrets.GROQ_MODEL }}
+      GROQ_MODELS: ${{ secrets.GROQ_MODELS }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       OPENROUTER_MODEL: ${{ secrets.OPENROUTER_MODEL }}
       OPENROUTER_REFERER: ${{ secrets.OPENROUTER_REFERER }}
