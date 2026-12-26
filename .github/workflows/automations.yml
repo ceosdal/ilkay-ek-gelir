@@ -16,6 +16,9 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
       DEAL_FEEDS: ${{ secrets.DEAL_FEEDS }}
+      SOCIAL_FEEDS: ${{ secrets.SOCIAL_FEEDS }}
+      TREND_FEEDS: ${{ secrets.TREND_FEEDS }}
+      TREND_KEYWORDS: ${{ secrets.TREND_KEYWORDS }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
@@ -33,7 +36,7 @@ jobs:
       - name: Tek akislı orkestratoru calistir
         run: python scripts/orchestrator.py
 
-      - name: Gunluk ozeti oku ve bildir
+      - name: Gunluk ozet oku ve bildir
         shell: bash
         run: |
           source scripts/common.sh
@@ -45,11 +48,13 @@ jobs:
 
           CONTENT_TOPIC=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('content', {}).get('topic', ''))")
           CONTENT_SCORE=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('content_quality', {}).get('score', 0))")
+          SIGNAL_COUNT=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('signals', {}).get('count', 0))")
           DEAL_COUNT=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('deals', {}).get('count', 0))")
           LEAD_COUNT=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('outreach', {}).get('count', 0))")
+          INBOX_COUNT=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('inbox', {}).get('count', 0))")
           NEXT_ACTION=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('next_best_action', '').replace('\n', ' '))")
 
-          MSG="Otomasyon tamamlandi (${TODAY}) | Konu: ${CONTENT_TOPIC} | Icerik skoru: ${CONTENT_SCORE} | Firsat: ${DEAL_COUNT} | Lead: ${LEAD_COUNT} | Sonraki aksiyon: ${NEXT_ACTION}"
+          MSG="Otomasyon tamamlandi (${TODAY}) | Konu: ${CONTENT_TOPIC} | Icerik skoru: ${CONTENT_SCORE} | Signal: ${SIGNAL_COUNT} | Firsat: ${DEAL_COUNT} | Lead: ${LEAD_COUNT} | Inbox: ${INBOX_COUNT} | Sonraki aksiyon: ${NEXT_ACTION}"
           send_telegram "$MSG"
 
           echo "--- Gunluk Ozet ---"
