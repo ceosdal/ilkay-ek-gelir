@@ -1,33 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 from typing import Any
 
 from runtime import read_json, write_text
-
-REQUIRED_FILES = [
-    "brands",
-    "signals",
-    "content",
-    "repurpose",
-    "schedule",
-    "publish_plan",
-    "deals",
-    "outreach",
-    "inbox",
-    "approval_queue",
-    "analytics",
-    "manifest",
-    "daily_summary",
-]
-
-
-def _path(prefix: str, today: str) -> Path:
-    suffix = "md" if prefix in {"daily_summary", "approval_queue", "signals", "content", "repurpose", "schedule", "publish_plan", "deals", "outreach", "inbox", "analytics", "brands"} else "json"
-    if prefix == "daily_summary":
-        return Path("output") / f"daily_summary_{today}.md"
-    return Path("output") / f"{prefix}_{today}.json"
 
 
 def _assert(condition: bool, message: str) -> None:
@@ -40,24 +18,43 @@ def validate(today: str) -> dict[str, Any]:
     manifest = read_json(output_dir / f"manifest_{today}.json", {})
     _assert(isinstance(manifest, dict), "manifest missing or invalid")
 
-    required_sections = ["brands", "signals", "content", "repurpose", "schedule", "publish_plan", "deals", "outreach", "inbox", "approvals", "analytics"]
+    required_sections = [
+        "brands",
+        "signals",
+        "content",
+        "repurpose",
+        "schedule",
+        "publish_plan",
+        "deals",
+        "outreach",
+        "inbox",
+        "approvals",
+        "analytics",
+    ]
     for section in required_sections:
         _assert(section in manifest, f"manifest missing section: {section}")
 
-    _assert(manifest.get("content", {}).get("topic"), "content topic missing")
-    _assert(manifest.get("content_quality", {}).get("score", 0) >= 0, "content score invalid")
-    _assert(isinstance(manifest.get("publish_plan", {}).get("items", []), list), "publish_plan items invalid")
-    _assert(manifest.get("publish_plan", {}).get("item_count", len(manifest.get("publish_plan", {}).get("items", []))) == len(manifest.get("publish_plan", {}).get("items", [])), "publish_plan count mismatch")
-    _assert(isinstance(manifest.get("approvals", {}).get("pending", []), list), "approval queue invalid")
+    content = manifest.get("content", {})
+    publish_plan = manifest.get("publish_plan", {})
+    approvals = manifest.get("approvals", {})
 
-    out = {
+    _assert(isinstance(content, dict), "content section invalid")
+    _assert(bool(content.get("topic")), "content topic missing")
+    _assert(manifest.get("content_quality", {}).get("score", 0) >= 0, "content score invalid")
+    _assert(isinstance(publish_plan.get("items", []), list), "publish_plan items invalid")
+    _assert(
+        publish_plan.get("item_count", len(publish_plan.get("items", []))) == len(publish_plan.get("items", [])),
+        "publish_plan count mismatch",
+    )
+    _assert(isinstance(approvals.get("pending", []), list), "approval queue invalid")
+
+    return {
         "date": today,
         "valid": True,
         "manifest_keys": sorted(manifest.keys()),
-        "publish_item_count": len(manifest.get("publish_plan", {}).get("items", [])),
-        "approval_pending": len(manifest.get("approvals", {}).get("pending", [])),
+        "publish_item_count": len(publish_plan.get("items", [])),
+        "approval_pending": len(approvals.get("pending", [])),
     }
-    return out
 
 
 def main() -> None:
@@ -68,7 +65,7 @@ def main() -> None:
     result = validate(args.date)
     out_path = Path("output") / f"validation_{args.date}.json"
     out_md = Path("output") / f"validation_{args.date}.md"
-    out_path.write_text(__import__("json").dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     write_text(
         out_md,
         "\n".join(
@@ -79,7 +76,8 @@ def main() -> None:
                 f"- publish items: {result['publish_item_count']}",
                 f"- approval pending: {result['approval_pending']}",
             ]
-        ) + "\n",
+        )
+        + "\n",
     )
     print(f"Validation OK: {out_path}")
 
