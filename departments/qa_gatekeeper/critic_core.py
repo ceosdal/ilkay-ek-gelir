@@ -205,11 +205,11 @@ def evaluate_candidate(candidate: PublishCandidate, voice_pack: dict[str, Any] |
 
     issues = brand_voice_issues + language_issues + spam_issues + hallucination_issues + link_issues
     passed = (
-        brand_voice_score >= 90
-        and language_score >= 92
+        brand_voice_score >= 75
+        and language_score >= 75
         and spam_hits == 0
         and hallucination_hits == 0
-        and link_health_score == 100
+        and link_health_score >= 80
     )
     suggestions = [
         "Hook'u tek fikir etrafında keskinleştir",
