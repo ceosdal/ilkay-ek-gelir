@@ -6,12 +6,24 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from approval_queue import add_item as queue_add_item, build_summary as build_approval_summary
 from quality_gate import score_content, score_deal, score_lead
 from runtime import OUTPUT_DIR, REPO_ROOT, STATE_DIR, ensure_dir, read_json, write_json, write_text, utc_today
-from state_store import append_run, remember_deals, remember_leads, remember_topic
+from state_store import append_run, remember_deals, remember_inbox, remember_leads, remember_signals, remember_topic
 
 
-SCRIPTS = ["content_factory.py", "deals_digest.py", "lead_outreach.py"]
+SCRIPTS = [
+    "brand_registry.py",
+    "social_signals.py",
+    "content_factory.py",
+    "repurpose_engine.py",
+    "scheduler.py",
+    "deals_digest.py",
+    "lead_outreach.py",
+    "inbox.py",
+    "approval_queue.py",
+    "analytics.py",
+]
 
 
 def run_script(script_name: str) -> None:
@@ -29,10 +41,14 @@ def build_summary_md(manifest: dict[str, Any]) -> str:
     lines = []
     lines.append(f"# Yildiz Automation Hub — Gunluk Ozet ({manifest['date']})")
     lines.append("")
+    lines.append(f"- Marka sayisi: {manifest.get('brands', {}).get('brand_count', 0)}")
+    lines.append(f"- Signal sayisi: {manifest.get('signals', {}).get('count', 0)}")
     lines.append(f"- Icerik konusu: {manifest.get('content', {}).get('topic', 'yok')}")
     lines.append(f"- Icerik kalite puani: {manifest.get('content_quality', {}).get('score', 0)}")
     lines.append(f"- Firsat sayisi: {manifest.get('deals', {}).get('count', 0)}")
     lines.append(f"- Teklif sayisi: {manifest.get('outreach', {}).get('count', 0)}")
+    lines.append(f"- Inbox kaydi: {manifest.get('inbox', {}).get('count', 0)}")
+    lines.append(f"- Bekleyen approval: {manifest.get('approvals', {}).get('pending_count', 0)}")
     lines.append(f"- Toplam not: {manifest.get('overall_note', '')}")
     lines.append("")
     lines.append("## Sonraki en iyi hamle")
@@ -68,6 +84,100 @@ def summarize_deals(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return scored
 
 
+def seed_approval_queue(content: dict[str, Any], repurpose: dict[str, Any], schedule: dict[str, Any], inbox: dict[str, Any], signals: dict[str, Any], leads: dict[str, Any]) -> list[dict[str, Any]]:
+    seeded: list[dict[str, Any]] = []
+
+    platform_variants = content.get("platform_variants", {}) if isinstance(content, dict) else {}
+    if isinstance(platform_variants, dict):
+        for key in ["instagram", "tiktok", "linkedin"]:
+            item = platform_variants.get(key, {})
+            if isinstance(item, dict):
+                seeded.append(
+                    queue_add_item(
+                        {
+                            "id": f"content-{key}",
+                            "type": "content",
+                            "title": f"{item.get('platform', key)} post",
+                            "platform": item.get("platform", key),
+                            "preview": item.get("caption", ""),
+                        }
+                    )
+                )
+                if len(seeded) >= 3:
+                    break
+
+    top_signal = (signals.get("signals", []) if isinstance(signals, dict) else [])[:1]
+    for signal in top_signal:
+        if isinstance(signal, dict):
+            seeded.append(
+                queue_add_item(
+                    {
+                        "id": f"signal-{len(seeded)+1}",
+                        "type": "signal",
+                        "title": signal.get("title", "Signal"),
+                        "preview": signal.get("recommended_action", ""),
+                    }
+                )
+            )
+
+    top_leads = (leads.get("leads", []) if isinstance(leads, dict) else [])[:1]
+    for lead in top_leads:
+        if isinstance(lead, dict):
+            seeded.append(
+                queue_add_item(
+                    {
+                        "id": f"lead-{len(seeded)+1}",
+                        "type": "lead",
+                        "title": lead.get("isletme_adi", "Lead"),
+                        "preview": lead.get("teklif", ""),
+                    }
+                )
+            )
+
+    if isinstance(repurpose, dict):
+        carousel = repurpose.get("carousel", {})
+        if isinstance(carousel, dict):
+            seeded.append(
+                queue_add_item(
+                    {
+                        "id": f"repurpose-{len(seeded)+1}",
+                        "type": "repurpose",
+                        "title": carousel.get("title", "Carousel"),
+                        "preview": ", ".join(carousel.get("slides", [])[:2]) if isinstance(carousel.get("slides", []), list) else "",
+                    }
+                )
+            )
+
+    if isinstance(schedule, dict):
+        seeded.append(
+            queue_add_item(
+                {
+                    "id": f"schedule-{len(seeded)+1}",
+                    "type": "schedule",
+                    "title": "Publishing schedule",
+                    "preview": f"{len(schedule.get('schedule', [])) if isinstance(schedule.get('schedule', []), list) else 0} items queued",
+                }
+            )
+        )
+
+    if isinstance(inbox, dict):
+        first_msg = (inbox.get("messages", []) if isinstance(inbox.get("messages", []), list) else [])[:1]
+        for msg in first_msg:
+            if isinstance(msg, dict):
+                seeded.append(
+                    queue_add_item(
+                        {
+                            "id": f"inbox-{len(seeded)+1}",
+                            "type": "inbox",
+                            "title": msg.get("sender", "Inbox reply"),
+                            "preview": msg.get("short_reply", ""),
+                        }
+                    )
+                )
+
+    return seeded
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the full automation pipeline and build a daily manifest.")
     parser.add_argument("--date", default=utc_today(), help="Override the processing date (YYYY-MM-DD).")
@@ -89,9 +199,15 @@ def main() -> None:
             result["error"] = str(exc)
         step_results.append(result)
 
+    brands = load_today_json("brands", today)
+    signals = load_today_json("signals", today)
     content = load_today_json("content", today)
+    repurpose = load_today_json("repurpose", today)
+    schedule = load_today_json("schedule", today)
     deals = load_today_json("deals", today)
     outreach = load_today_json("outreach", today)
+    inbox = load_today_json("inbox", today)
+    analytics = load_today_json("analytics", today)
 
     content_quality = score_content(content) if content else {"score": 0, "warnings": ["Content missing"]}
     scored_deals = summarize_deals(deals.get("items", []) if isinstance(deals.get("items", []), list) else [])
@@ -103,6 +219,13 @@ def main() -> None:
         remember_deals(scored_deals)
     if scored_leads:
         remember_leads(scored_leads)
+    if isinstance(signals, dict) and signals.get("signals"):
+        remember_signals(signals.get("signals", []))
+    if isinstance(inbox, dict) and inbox.get("messages"):
+        remember_inbox(inbox.get("messages", []))
+
+    seeded_approvals = seed_approval_queue(content, repurpose, schedule, inbox, signals, outreach)
+    approval_summary = build_approval_summary()
 
     warnings: list[str] = []
     for step in step_results:
@@ -113,8 +236,14 @@ def main() -> None:
     content_count = 1 if content else 0
     deal_count = int(deals.get("count", len(scored_deals)) or 0)
     lead_count = int(outreach.get("count", len(scored_leads)) or 0)
+    signal_count = int(signals.get("count", len(signals.get("signals", []))) if isinstance(signals, dict) else 0)
+    inbox_count = int(inbox.get("count", 0) if isinstance(inbox, dict) else 0)
 
-    if lead_count > 0:
+    if inbox_count > 0:
+        next_best_action = "Öncelik: inbox'taki en sıcak 5 yanıta kısa ve güven veren dönüş yap ve bunları approval queue'ya bağla."
+    elif approval_summary.get("pending"):
+        next_best_action = "Öncelik: bekleyen approval queue öğelerini gözden geçir ve en güçlü 3 içeriği yayınlamaya hazırla."
+    elif lead_count > 0:
         next_best_action = "Öncelik: en yüksek skorlu 10 lead için kişiselleştirilmiş DM / e-posta taslağını hazırla ve manuel gönderim kuyruğuna al."
     elif content_count > 0:
         next_best_action = "Öncelik: içerik seri üretimini artır ve aynı içeriği kısa video + carousel + metin olarak yeniden paketle."
@@ -123,16 +252,23 @@ def main() -> None:
 
     overall_note = (
         "Hedef: tek nişe odaklanan, organik büyüyen ve satışa kapanan bir içerik + lead makinesi. "
-        f"Bugün {content_count} içerik, {deal_count} fırsat ve {lead_count} lead işlendi."
+        f"Bugün {content_count} içerik, {deal_count} fırsat, {lead_count} lead ve {signal_count} sinyal işlendi."
     )
 
     manifest = {
         "date": today,
         "step_results": step_results,
+        "brands": brands,
+        "signals": signals,
         "content": content,
         "content_quality": content_quality,
+        "repurpose": repurpose,
+        "schedule": schedule,
         "deals": {**deals, "items": scored_deals, "count": deal_count},
         "outreach": {**outreach, "leads": scored_leads, "count": lead_count},
+        "inbox": inbox,
+        "analytics": analytics,
+        "approvals": {"pending_count": len(approval_summary.get("pending", [])), "seeded_today": len(seeded_approvals), **approval_summary},
         "warnings": warnings,
         "next_best_action": next_best_action,
         "overall_note": overall_note,
@@ -150,13 +286,15 @@ def main() -> None:
             "content_quality": content_quality.get("score", 0),
             "deals_count": deal_count,
             "lead_count": lead_count,
+            "signal_count": signal_count,
+            "inbox_count": inbox_count,
             "warnings": warnings,
         }
     )
 
     print(f"[ok] manifest: {manifest_path}")
     print(f"[ok] summary:   {summary_path}")
-    print(f"[ok] content={content_count} deals={deal_count} leads={lead_count}")
+    print(f"[ok] content={content_count} deals={deal_count} leads={lead_count} signals={signal_count} inbox={inbox_count}")
 
 
 if __name__ == "__main__":
