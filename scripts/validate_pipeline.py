@@ -14,103 +14,114 @@ def _assert(condition: bool, message: str) -> None:
 
 
 def validate(today: str) -> dict[str, Any]:
-    output_dir = Path("output")
-    manifest = read_json(output_dir / f"manifest_{today}.json", {})
-    _assert(isinstance(manifest, dict), "manifest missing or invalid")
+    output_dir = Path('output')
+    manifest = read_json(output_dir / f'manifest_{today}.json', {})
+    _assert(isinstance(manifest, dict), 'manifest missing or invalid')
 
     required_sections = [
-        "brands",
-        "brand_voice",
-        "signals",
-        "content",
-        "content_review",
-        "repurpose",
-        "schedule",
-        "publish_plan",
-        "campaign_plan",
-        "deals",
-        "outreach",
-        "inbox",
-        "approvals",
-        "analytics",
-        "focus_plan",
-        "healthcheck",
-        "strategy_report",
+        'brands',
+        'brand_voice',
+        'signals',
+        'content',
+        'content_review',
+        'repurpose',
+        'schedule',
+        'publish_plan',
+        'campaign_plan',
+        'deals',
+        'outreach',
+        'inbox',
+        'approvals',
+        'analytics',
+        'focus_plan',
+        'healthcheck',
+        'strategy_report',
+        'product_factory',
+        'revenue_optimizer',
+        'learning_loop',
     ]
     for section in required_sections:
-        _assert(section in manifest, f"manifest missing section: {section}")
+        _assert(section in manifest, f'manifest missing section: {section}')
 
-    content = manifest.get("content", {})
-    publish_plan = manifest.get("publish_plan", {})
-    approvals = manifest.get("approvals", {})
-    focus_plan = manifest.get("focus_plan", {})
-    healthcheck = manifest.get("healthcheck", {})
-    campaign_plan = manifest.get("campaign_plan", {})
-    brand_voice = manifest.get("brand_voice", {})
-    content_review = manifest.get("content_review", {})
-    strategy_report = manifest.get("strategy_report", {})
+    content = manifest.get('content', {})
+    publish_plan = manifest.get('publish_plan', {})
+    approvals = manifest.get('approvals', {})
+    focus_plan = manifest.get('focus_plan', {})
+    healthcheck = manifest.get('healthcheck', {})
+    campaign_plan = manifest.get('campaign_plan', {})
+    brand_voice = manifest.get('brand_voice', {})
+    content_review = manifest.get('content_review', {})
+    strategy_report = manifest.get('strategy_report', {})
+    product_factory = manifest.get('product_factory', {})
+    revenue_optimizer = manifest.get('revenue_optimizer', {})
+    learning_loop = manifest.get('learning_loop', {})
 
-    _assert(isinstance(content, dict), "content section invalid")
-    _assert(bool(content.get("topic")), "content topic missing")
-    _assert(manifest.get("content_quality", {}).get("score", 0) >= 0, "content score invalid")
-    _assert(isinstance(publish_plan.get("items", []), list), "publish_plan items invalid")
-    _assert(
-        publish_plan.get("item_count", len(publish_plan.get("items", []))) == len(publish_plan.get("items", [])),
-        "publish_plan count mismatch",
-    )
-    _assert(isinstance(approvals.get("pending", []), list), "approval queue invalid")
-    _assert(isinstance(focus_plan.get("plan", []), list), "focus plan invalid")
-    _assert(len(focus_plan.get("plan", [])) == 7, "focus plan should contain 7 days")
-    _assert("ok" in healthcheck, "healthcheck missing ok flag")
-    _assert(isinstance(campaign_plan.get("campaign", []), list), "campaign plan invalid")
-    _assert(len(campaign_plan.get("campaign", [])) == 7, "campaign plan should contain 7 days")
-    _assert(isinstance(brand_voice, dict), "brand voice invalid")
-    _assert(isinstance(content_review, dict), "content review invalid")
-    _assert(isinstance(strategy_report, dict), "strategy report invalid")
+    _assert(isinstance(content, dict), 'content section invalid')
+    _assert(bool(content.get('topic')), 'content topic missing')
+    _assert(manifest.get('content_quality', {}).get('score', 0) >= 0, 'content score invalid')
+    _assert(isinstance(publish_plan.get('items', []), list), 'publish_plan items invalid')
+    _assert(publish_plan.get('item_count', len(publish_plan.get('items', []))) == len(publish_plan.get('items', [])), 'publish_plan count mismatch')
+    _assert(isinstance(approvals.get('pending', []), list), 'approval queue invalid')
+    _assert(isinstance(focus_plan.get('plan', []), list), 'focus plan invalid')
+    _assert(len(focus_plan.get('plan', [])) == 7, 'focus plan should contain 7 days')
+    _assert('ok' in healthcheck, 'healthcheck missing ok flag')
+    _assert(isinstance(campaign_plan.get('campaign', []), list), 'campaign plan invalid')
+    _assert(len(campaign_plan.get('campaign', [])) == 7, 'campaign plan should contain 7 days')
+    _assert(isinstance(brand_voice, dict), 'brand voice invalid')
+    _assert(isinstance(content_review, dict), 'content review invalid')
+    _assert(isinstance(strategy_report, dict), 'strategy report invalid')
+    _assert(isinstance(product_factory.get('products', []), list), 'product factory invalid')
+    _assert(len(product_factory.get('products', [])) >= 1, 'product factory should contain at least one product')
+    _assert('revenue_score' in revenue_optimizer, 'revenue optimizer missing score')
+    _assert('next_experiments' in learning_loop, 'learning loop missing experiments')
 
     return {
-        "date": today,
-        "valid": True,
-        "manifest_keys": sorted(manifest.keys()),
-        "publish_item_count": len(publish_plan.get("items", [])),
-        "approval_pending": len(approvals.get("pending", [])),
-        "focus_days": len(focus_plan.get("plan", [])),
-        "campaign_days": len(campaign_plan.get("campaign", [])),
-        "healthcheck_ok": bool(healthcheck.get("ok", False)),
-        "content_review_score": int(content_review.get("score", 0) or 0),
-        "strategy_score": int(strategy_report.get("score", 0) or 0),
+        'date': today,
+        'valid': True,
+        'manifest_keys': sorted(manifest.keys()),
+        'publish_item_count': len(publish_plan.get('items', [])),
+        'approval_pending': len(approvals.get('pending', [])),
+        'focus_days': len(focus_plan.get('plan', [])),
+        'campaign_days': len(campaign_plan.get('campaign', [])),
+        'product_count': len(product_factory.get('products', [])),
+        'healthcheck_ok': bool(healthcheck.get('ok', False)),
+        'content_review_score': int(content_review.get('score', 0) or 0),
+        'strategy_score': int(strategy_report.get('score', 0) or 0),
+        'revenue_score': int(revenue_optimizer.get('revenue_score', 0) or 0),
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Validate the pipeline outputs for a given date.")
-    parser.add_argument("--date", required=True, help="Processing date in YYYY-MM-DD format.")
+    parser = argparse.ArgumentParser(description='Validate the pipeline outputs for a given date.')
+    parser.add_argument('--date', required=True, help='Processing date in YYYY-MM-DD format.')
     args = parser.parse_args()
 
     result = validate(args.date)
-    out_path = Path("output") / f"validation_{args.date}.json"
-    out_md = Path("output") / f"validation_{args.date}.md"
-    out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    out_path = Path('output') / f'validation_{args.date}.json'
+    out_md = Path('output') / f'validation_{args.date}.md'
+    out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     write_text(
         out_md,
-        "\n".join(
+        '\n'.join(
             [
                 f"# Validation ({args.date})",
-                "",
+                '',
                 f"- valid: {result['valid']}",
                 f"- publish items: {result['publish_item_count']}",
                 f"- approval pending: {result['approval_pending']}",
                 f"- focus days: {result['focus_days']}",
                 f"- campaign days: {result['campaign_days']}",
+                f"- product count: {result['product_count']}",
                 f"- healthcheck ok: {result['healthcheck_ok']}",
                 f"- content review score: {result['content_review_score']}",
                 f"- strategy score: {result['strategy_score']}",
+                f"- revenue score: {result['revenue_score']}",
             ]
         )
-        + "\n",
+        + '\n',
     )
-    print(f"Validation OK: {out_path}")
+    print(f'Validation OK: {out_path}')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
