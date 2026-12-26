@@ -8,6 +8,7 @@ from typing import Any
 
 import requests
 
+from platform_adapters import build_channel_plan, build_platform_variants
 from runtime import clamp_text, ensure_dir, write_json
 
 TOPICS = [
@@ -25,7 +26,7 @@ def build_fallback_payload(topic: str) -> dict[str, Any]:
         f"{topic} icin hizli bir sistem kur: dikkat cek, tek fayda ver, tek aksiyon iste. "
         "Bu format organik erisimde hizli test edilebilir."
     )
-    hashtags = ["#icertikuretim", "#sosyalmedya", "#shopify", "#satiskurgu", "#girisim"]
+    hashtags = ["#icerikkutusu", "#sosyalmedya", "#shopify", "#satiskurgu", "#girisim"]
     script = (
         f"Kanca: {topic} ile ilgili en buyuk sorun, insanlarin ilk 3 saniyede durmamasidir.\n"
         "1) Tek sorun soyle.\n"
@@ -119,9 +120,11 @@ def build_daily_content(today: str, topic: str, source: str, payload: dict[str, 
         hashtags = []
     hashtags = [clamp_text(str(tag).strip(), 40) for tag in hashtags if str(tag).strip()]
     hashtags = hashtags[:5]
-    channel_plan = payload.get("channel_plan", ["Instagram Reels", "TikTok", "YouTube Shorts"])
+    channel_plan = payload.get("channel_plan", build_channel_plan(payload))
     if not isinstance(channel_plan, list):
-        channel_plan = ["Instagram Reels", "TikTok", "YouTube Shorts"]
+        channel_plan = build_channel_plan(payload)
+
+    platform_variants = build_platform_variants({**payload, "topic": topic, "script": script, "caption": caption, "cta": cta, "hashtags": hashtags})
 
     return {
         "date": today,
@@ -136,6 +139,7 @@ def build_daily_content(today: str, topic: str, source: str, payload: dict[str, 
         "cta": cta,
         "hashtags": hashtags,
         "channel_plan": channel_plan,
+        "platform_variants": platform_variants,
     }
 
 
