@@ -37,6 +37,7 @@ class AutoGatekeeper:
         return PublishCandidate.model_validate(candidate)
 
     def _quarantine(self, candidate: PublishCandidate, report: Any, reason: str, attempt: int) -> GateDecision:
+        print("=== QUARANTINE DETAY ===", "reason:", reason, "report:", report.model_dump() if hasattr(report, "model_dump") else report)
         remember_rejected(
             kind="publish_candidate",
             score=float(report.overall),
