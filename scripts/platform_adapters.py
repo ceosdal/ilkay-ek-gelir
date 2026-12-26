@@ -5,7 +5,7 @@ from typing import Any
 from runtime import clamp_text, normalize_whitespace, slugify
 
 
-DEFAULT_HASHTAGS = ["#uretim", "#otomasyo n", "#gelir", "#icerkuretim", "#sosyalmedya"]
+DEFAULT_HASHTAGS = ["#uretim", "#otomasyon", "#gelir", "#icerikkutusu", "#sosyalmedya"]
 
 
 def _topic(payload: dict[str, Any]) -> str:
