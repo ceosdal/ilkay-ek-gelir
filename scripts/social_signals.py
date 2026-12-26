@@ -7,7 +7,8 @@ from typing import Any
 
 import feedparser
 
-from runtime import clamp_text, ensure_dir, normalize_whitespace, read_text, write_json, write_text
+from runtime import clamp_text, ensure_dir, normalize_whitespace, write_json, write_text
+from state_store import remember_signals
 
 
 DEFAULT_KEYWORDS = [
@@ -18,7 +19,6 @@ DEFAULT_KEYWORDS = [
     "automation",
     "tiktok",
     "instagram",
-    "x",
     "ai",
     "content",
     "sales",
@@ -136,6 +136,8 @@ def main() -> None:
         "top_topics": top_topics,
         "signals": signals,
     }
+
+    remember_signals(signals)
 
     out_dir = ensure_dir(Path("output"))
     json_path = out_dir / f"signals_{today}.json"
