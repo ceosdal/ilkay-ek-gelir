@@ -1,0 +1,22 @@
+﻿name: Facebook Auto Promo (Shopier)
+
+on:
+  schedule:
+    - cron: '0 7 * * *'   # 10:00 TR
+    - cron: '0 16 * * *'  # 19:00 TR
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+      FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+      FACEBOOK_GRAPH_VERSION: ${{ secrets.FACEBOOK_GRAPH_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Publish rotating Shopier product promo + first comment
+        run: python scripts/publish_facebook_promo.py
