@@ -14,11 +14,14 @@ from state_store import append_run, remember_deals, remember_inbox, remember_lea
 
 SCRIPTS = [
     "brand_registry.py",
+    "brand_voice.py",
     "social_signals.py",
     "content_factory.py",
+    "content_review.py",
     "repurpose_engine.py",
     "scheduler.py",
     "publisher.py",
+    "campaign_planner.py",
     "deals_digest.py",
     "lead_outreach.py",
     "inbox.py",
@@ -26,6 +29,7 @@ SCRIPTS = [
     "analytics.py",
     "focus_planner.py",
     "healthcheck.py",
+    "strategy_report.py",
 ]
 
 
@@ -48,6 +52,7 @@ def build_summary_md(manifest: dict[str, Any]) -> str:
     lines.append(f"- Signal sayisi: {manifest.get('signals', {}).get('count', 0)}")
     lines.append(f"- Icerik konusu: {manifest.get('content', {}).get('topic', 'yok')}")
     lines.append(f"- Icerik kalite puani: {manifest.get('content_quality', {}).get('score', 0)}")
+    lines.append(f"- Content review skoru: {manifest.get('content_review', {}).get('score', 0)}")
     lines.append(f"- Firsat sayisi: {manifest.get('deals', {}).get('count', 0)}")
     lines.append(f"- Teklif sayisi: {manifest.get('outreach', {}).get('count', 0)}")
     lines.append(f"- Publish item sayisi: {manifest.get('publish_plan', {}).get('item_count', 0)}")
@@ -55,6 +60,8 @@ def build_summary_md(manifest: dict[str, Any]) -> str:
     lines.append(f"- Bekleyen approval: {manifest.get('approvals', {}).get('pending_count', 0)}")
     lines.append(f"- Healthcheck durumu: {manifest.get('healthcheck', {}).get('ok', False)}")
     lines.append(f"- Odak konusu: {manifest.get('focus_plan', {}).get('top_topic', 'yok')}")
+    lines.append(f"- Kampanya günleri: {len(manifest.get('campaign_plan', {}).get('campaign', [])) if isinstance(manifest.get('campaign_plan', {}).get('campaign', []), list) else 0}")
+    lines.append(f"- Strateji skoru: {manifest.get('strategy_report', {}).get('score', 0)}")
     lines.append(f"- Toplam not: {manifest.get('overall_note', '')}")
     lines.append("")
     lines.append("## Sonraki en iyi hamle")
@@ -90,7 +97,7 @@ def summarize_deals(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return scored
 
 
-def seed_approval_queue(content: dict[str, Any], repurpose: dict[str, Any], schedule: dict[str, Any], inbox: dict[str, Any], signals: dict[str, Any], leads: dict[str, Any], publish_plan: dict[str, Any]) -> list[dict[str, Any]]:
+def seed_approval_queue(content: dict[str, Any], repurpose: dict[str, Any], schedule: dict[str, Any], inbox: dict[str, Any], signals: dict[str, Any], leads: dict[str, Any], publish_plan: dict[str, Any], campaign_plan: dict[str, Any]) -> list[dict[str, Any]]:
     seeded: list[dict[str, Any]] = []
 
     platform_variants = content.get("platform_variants", {}) if isinstance(content, dict) else {}
@@ -178,6 +185,18 @@ def seed_approval_queue(content: dict[str, Any], repurpose: dict[str, Any], sche
             )
         )
 
+    if isinstance(campaign_plan, dict):
+        seeded.append(
+            queue_add_item(
+                {
+                    "id": f"campaign-{len(seeded)+1}",
+                    "type": "campaign",
+                    "title": f"{campaign_plan.get('top_topic', 'Campaign')} campaign",
+                    "preview": f"{len(campaign_plan.get('campaign', [])) if isinstance(campaign_plan.get('campaign', []), list) else 0} gün plan",
+                }
+            )
+        )
+
     if isinstance(inbox, dict):
         first_msg = (inbox.get("messages", []) if isinstance(inbox.get("messages", []), list) else [])[:1]
         for msg in first_msg:
@@ -218,17 +237,21 @@ def main() -> None:
         step_results.append(result)
 
     brands = load_today_json("brands", today)
+    brand_voice = load_today_json("brand_voice", today)
     signals = load_today_json("signals", today)
     content = load_today_json("content", today)
+    content_review = load_today_json("content_review", today)
     repurpose = load_today_json("repurpose", today)
     schedule = load_today_json("schedule", today)
     publish_plan = load_today_json("publish_plan", today)
+    campaign_plan = load_today_json("campaign_plan", today)
     deals = load_today_json("deals", today)
     outreach = load_today_json("outreach", today)
     inbox = load_today_json("inbox", today)
     analytics = load_today_json("analytics", today)
     focus_plan = load_today_json("focus_plan", today)
     healthcheck = load_today_json("healthcheck", today)
+    strategy_report = load_today_json("strategy_report", today)
 
     content_quality = score_content(content) if content else {"score": 0, "warnings": ["Content missing"]}
     scored_deals = summarize_deals(deals.get("items", []) if isinstance(deals.get("items", []), list) else [])
@@ -245,7 +268,7 @@ def main() -> None:
     if isinstance(inbox, dict) and inbox.get("messages"):
         remember_inbox(inbox.get("messages", []))
 
-    seeded_approvals = seed_approval_queue(content, repurpose, schedule, inbox, signals, outreach, publish_plan)
+    seeded_approvals = seed_approval_queue(content, repurpose, schedule, inbox, signals, outreach, publish_plan, campaign_plan)
     approval_summary = build_approval_summary()
 
     warnings: list[str] = []
@@ -253,14 +276,18 @@ def main() -> None:
         if not step.get("ok"):
             warnings.append(f"{step['step']} calisamadi: {step.get('error', 'unknown error')}")
     warnings.extend(content_quality.get("warnings", []))
+    warnings.extend(content_review.get("voice_issues", []))
 
     content_count = 1 if content else 0
     deal_count = int(deals.get("count", len(scored_deals)) or 0)
     lead_count = int(outreach.get("count", len(scored_leads)) or 0)
     signal_count = int(signals.get("count", len(signals.get("signals", []))) if isinstance(signals, dict) else 0)
     inbox_count = int(inbox.get("count", 0) if isinstance(inbox, dict) else 0)
+    campaign_days = len(campaign_plan.get("campaign", [])) if isinstance(campaign_plan.get("campaign", []), list) else 0
 
-    if isinstance(focus_plan, dict) and focus_plan.get("plan"):
+    if content_review.get("score", 0) < 75:
+        next_best_action = "Öncelik: content review skorunu yükselt, hook ve CTA'yı daha net yap."
+    elif isinstance(focus_plan, dict) and focus_plan.get("plan"):
         next_best_action = f"Öncelik: {focus_plan.get('plan', [{}])[0].get('action', 'odak planını uygula')}"
     elif inbox_count > 0:
         next_best_action = "Öncelik: inbox'taki en sıcak 5 yanıta kısa ve güven veren dönüş yap ve bunları approval queue'ya bağla."
@@ -275,25 +302,29 @@ def main() -> None:
 
     overall_note = (
         "Hedef: tek nişe odaklanan, organik büyüyen ve satışa kapanan bir içerik + lead makinesi. "
-        f"Bugün {content_count} içerik, {deal_count} fırsat, {lead_count} lead ve {signal_count} sinyal işlendi."
+        f"Bugün {content_count} içerik, {deal_count} fırsat, {lead_count} lead, {signal_count} sinyal ve {campaign_days} günlük kampanya planı işlendi."
     )
 
     manifest = {
         "date": today,
         "step_results": step_results,
         "brands": brands,
+        "brand_voice": brand_voice,
         "signals": signals,
         "content": content,
         "content_quality": content_quality,
+        "content_review": content_review,
         "repurpose": repurpose,
         "schedule": schedule,
         "publish_plan": publish_plan,
+        "campaign_plan": campaign_plan,
         "deals": {**deals, "items": scored_deals, "count": deal_count},
         "outreach": {**outreach, "leads": scored_leads, "count": lead_count},
         "inbox": inbox,
         "analytics": analytics,
         "focus_plan": focus_plan,
         "healthcheck": healthcheck,
+        "strategy_report": strategy_report,
         "approvals": {"pending_count": len(approval_summary.get("pending", [])), "seeded_today": len(seeded_approvals), **approval_summary},
         "warnings": warnings,
         "next_best_action": next_best_action,
@@ -319,6 +350,7 @@ def main() -> None:
             "date": today,
             "content_topic": content.get("topic") if isinstance(content, dict) else None,
             "content_quality": content_quality.get("score", 0),
+            "content_review_score": content_review.get("score", 0),
             "deals_count": deal_count,
             "lead_count": lead_count,
             "signal_count": signal_count,
