@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
-from dataclasses import dataclass
 from typing import Any
 
 import requests
@@ -53,6 +51,7 @@ SPAM_PATTERNS = [
     r"\bsadece bugün\b",
     r"\bmilyon\b",
     r"\b%100\b",
+    r"\bbedava\b",
 ]
 
 HALLUCINATION_PATTERNS = [
@@ -63,15 +62,6 @@ HALLUCINATION_PATTERNS = [
     r"\ben iyi\b",
     r"\btek çözüm\b",
 ]
-
-
-@dataclass(slots=True)
-class ScoringParts:
-    brand_voice: int
-    language: int
-    spam: int
-    hallucination: int
-    link_health: int
 
 
 def _normalize(text: str) -> str:
@@ -88,9 +78,10 @@ def _score_brand_voice(candidate: PublishCandidate, voice_pack: dict[str, Any] |
     score = 100
 
     if voice_pack:
-        avoid = voice_pack.get("voice", {}).get("avoid", []) if isinstance(voice_pack, dict) else []
-        cta_rules = voice_pack.get("voice", {}).get("cta_rules", []) if isinstance(voice_pack, dict) else []
-        hooks = voice_pack.get("voice", {}).get("hooks", []) if isinstance(voice_pack, dict) else []
+        voice = voice_pack.get("voice", {}) if isinstance(voice_pack, dict) else {}
+        avoid = voice.get("avoid", []) if isinstance(voice, dict) else []
+        cta_rules = voice.get("cta_rules", []) if isinstance(voice, dict) else []
+        hooks = voice.get("hooks", []) if isinstance(voice, dict) else []
 
         for item in avoid if isinstance(avoid, list) else []:
             if item and item.lower() in text:
@@ -124,10 +115,8 @@ def _score_language(text: str) -> tuple[int, list[str]]:
 
     tr_hits = sum(1 for token in tokens if token in TR_STOPWORDS)
     englishish = sum(1 for token in tokens if re.fullmatch(r"[a-z]+", token) and token not in TR_STOPWORDS)
-    uppercase_ratio = 0
     letters = [c for c in text if c.isalpha()]
-    if letters:
-        uppercase_ratio = sum(1 for c in letters if c.isupper()) / max(1, len(letters))
+    uppercase_ratio = (sum(1 for c in letters if c.isupper()) / max(1, len(letters))) if letters else 0
 
     score = 100
     if tr_hits < 3:
@@ -142,15 +131,16 @@ def _score_language(text: str) -> tuple[int, list[str]]:
     if uppercase_ratio > 0.25:
         score -= 10
         issues.append("Aşırı büyük harf")
-    if re.search(r"\b(??|!!!|\bbedava\b)\b", text):
+    if len(set(tokens)) <= 3:
         score -= 10
+        issues.append("Tekrarlı ifade riski")
 
     return max(0, min(100, score)), issues
 
 
 def _score_spam(text: str) -> tuple[int, list[str]]:
     normalized = _normalize(text)
-    hits = []
+    hits: list[str] = []
     for pattern in SPAM_PATTERNS:
         if re.search(pattern, normalized, flags=re.IGNORECASE):
             hits.append(pattern)
@@ -170,8 +160,6 @@ def _score_hallucination(candidate: PublishCandidate) -> tuple[int, list[str]]:
         score += 1
         issues.append("Abartılı/kanıtsız ifade")
 
-    if score == 0:
-        return 0, []
     return score, issues
 
 
@@ -193,8 +181,9 @@ def _check_links(links: list[str]) -> tuple[int, list[str]]:
 
 def evaluate_candidate(candidate: PublishCandidate, voice_pack: dict[str, Any] | None = None) -> CriticReport:
     brand_voice_score, brand_voice_issues = _score_brand_voice(candidate, voice_pack)
-    language_score, language_issues = _score_language(" ".join([candidate.content, candidate.caption, candidate.cta, candidate.title]))
-    spam_score, spam_issues = _score_spam(" ".join([candidate.content, candidate.caption, candidate.cta, candidate.title]))
+    text = " ".join([candidate.content, candidate.caption, candidate.cta, candidate.title])
+    language_score, language_issues = _score_language(text)
+    spam_score, spam_issues = _score_spam(text)
     hallucination_score, hallucination_issues = _score_hallucination(candidate)
     link_health_score, link_issues = _check_links(candidate.links)
 
