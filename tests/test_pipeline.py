@@ -14,6 +14,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 import approval_queue
 import focus_planner
 import healthcheck
+import notifier
 import platform_adapters
 import quality_gate
 import repurpose_engine
@@ -115,6 +116,23 @@ class PipelineSmokeTests(unittest.TestCase):
                 self.assertIn("missing: brands", result["issues"])
             finally:
                 os.chdir(old_cwd)
+
+    def test_notifier_message_contains_core_signals(self) -> None:
+        manifest = {
+            "date": "2026-01-01",
+            "content": {"topic": "Shopify magaza"},
+            "focus_plan": {"top_topic": "Shopify magaza"},
+            "content_quality": {"score": 88},
+            "approvals": {"pending_count": 2},
+            "outreach": {"count": 5},
+            "deals": {"count": 3},
+            "healthcheck": {"ok": True},
+            "next_best_action": "Kisa video ile test et.",
+        }
+        message = notifier.build_message(manifest)
+        self.assertIn("Shopify magaza", message)
+        self.assertIn("Lead: 5", message)
+        self.assertIn("Healthcheck: OK", message)
 
     def test_approval_queue_replaces_same_id(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
