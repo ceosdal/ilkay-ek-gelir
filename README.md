@@ -1,7 +1,7 @@
 # ilkay-ek-gelir
 
 Bu repo, organik büyüme ve ek gelir üretimi için tasarlanmış ücretsiz bir otomasyon omurgasıdır.
-Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platformlara uyarlamak, fırsat ve lead taramak, inbox cevaplarını sınıflamak, approval kuyruğu oluşturmak, sağlık kontrolü yapmak, 7 günlük odak planı üretmek ve günlük bir çalışma manifestosu üretmektir.
+Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platformlara uyarlamak, fırsat ve lead taramak, inbox cevaplarını sınıflamak, approval kuyruğu oluşturmak, sağlık kontrolü yapmak, 7 günlük odak planı üretmek, günlük bildirimi göndermek ve günlük bir çalışma manifestosu üretmektir.
 
 ## Neler yapar?
 
@@ -14,6 +14,7 @@ Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platforml
 - Yayın öncesi publish-ready paket oluşturur.
 - Analitik üzerinden 7 günlük odak planı üretir.
 - Günlük healthcheck ile eksik artefact’leri işaretler.
+- Günlük bildirim özeti üretir ve Telegram’a göndermeyi dener.
 - Günlük manifest, özet, analytics ve repurpose paketleri üretir.
 - Durumu `state/` altında saklayarak tekrarları azaltır.
 
@@ -71,10 +72,14 @@ Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platforml
 13. `scripts/healthcheck.py`
     - Üretilen artefact’lerin varlığını ve temel şemasını doğrular.
 
-14. `scripts/validate_pipeline.py`
+14. `scripts/notifier.py`
+    - Günün kısa özetini üretir.
+    - Telegram secrets varsa mesaj gönderir; yoksa yerel dosya bırakır.
+
+15. `scripts/validate_pipeline.py`
     - Üretilen artefact’lerin varlığını ve temel şemasını doğrular.
 
-15. `scripts/orchestrator.py`
+16. `scripts/orchestrator.py`
     - Tüm akışı tek komuttan çalıştırır.
     - `output/manifest_YYYY-MM-DD.json` ve `output/daily_summary_YYYY-MM-DD.md` üretir.
     - `state/` altında son çalışmaları, sinyalleri, lead’leri, inbox kayıtlarını ve plan geçmişini saklar.
@@ -133,6 +138,8 @@ python scripts/healthcheck.py --date 2026-12-26
 - `output/analytics_YYYY-MM-DD.json`
 - `output/focus_plan_YYYY-MM-DD.json`
 - `output/healthcheck_YYYY-MM-DD.json`
+- `output/notify_YYYY-MM-DD.txt`
+- `output/notify_YYYY-MM-DD.md`
 - `output/manifest_YYYY-MM-DD.json`
 - `output/daily_summary_YYYY-MM-DD.md`
 
@@ -153,6 +160,7 @@ Bu repo, tek bir hesapla çoklu gelir hattı kurmak için tasarlanmıştır:
 - approval workflow
 - publish-ready paketleme
 - günlük sağlık kontrolü
+- günlük bildirim özeti
 - 7 günlük odak planı
 - dijital ürün ve hizmet paketleme
 - tekrar eden günlük çalışma döngüsü
