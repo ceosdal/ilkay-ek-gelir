@@ -316,7 +316,7 @@ def _build_manifest(today: str, content: dict[str, Any], brand_voice: dict[str, 
         'community_closer': community_closer.model_dump() if hasattr(community_closer, 'model_dump') else {},
         'gatekeeper': gatekeeper.model_dump() if hasattr(gatekeeper, 'model_dump') else {},
         'soft_sell_bridge': soft_sell_bridge,
-        'next_best_action': revenue_optimizer.get('recommendation') or strategy_report.get('next_steps', [''])[0] if isinstance(strategy_report.get('next_steps', []), list) and strategy_report.get('next_steps') else 'Tek konuya odaklan ve yayınla.',
+        'next_best_action': (revenue_optimizer.get('recommendation') or strategy_report.get('next_steps', [''])[0]) if isinstance(strategy_report.get('next_steps', []), list) and strategy_report.get('next_steps') else 'Tek konuya odaklan ve yayınla.',
         'warnings': [],
     }
 
@@ -423,7 +423,7 @@ def main() -> None:
     candidate_links = [product_page.get('conversion_url', '')] if isinstance(product_page, dict) and product_page.get('conversion_url') else []
     candidate = PublishCandidate(
         id=f"{today}-{str(content.get('topic', 'content')).lower().replace(' ', '-')[:60]}",
-        title=str(product_page.get('title') or content.get('topic') or 'Içerik paketi'),
+        title=str(product_page.get('title') or content.get('topic') or 'Icerik paketi'),
         platform='multi_platform',
         language='tr',
         content=str(content.get('script', '')),
@@ -462,7 +462,7 @@ def main() -> None:
         'video_bundle': video_bundle.model_dump() if hasattr(video_bundle, 'model_dump') else {},
         'schedule': schedule,
     }
-    social_publish = publish_social_bundle(manifest_stub, shopier_bundle, social_accounts, dry_run=True)
+    social_publish = publish_social_bundle(manifest_stub, shopier_bundle, social_accounts, dry_run=(decision.status != 'ready_to_publish'))
     community_closer = build_closer_bundle(
         manifest_stub,
         shopier_bundle,
