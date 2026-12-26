@@ -11,6 +11,9 @@ STATE_FILES = {
     "topics": STATE_DIR / "topics.json",
     "leads": STATE_DIR / "leads.json",
     "deals": STATE_DIR / "deals.json",
+    "signals": STATE_DIR / "signals.json",
+    "inbox": STATE_DIR / "inbox.json",
+    "approvals": STATE_DIR / "approvals.json",
 }
 
 
@@ -82,3 +85,40 @@ def remember_deals(items: list[dict[str, Any]]) -> None:
                 seen.add(key)
                 deduped.append(item)
     save_state("deals", deduped[-1000:])
+
+
+def remember_signals(items: list[dict[str, Any]]) -> None:
+    signals = load_state("signals", [])
+    if not isinstance(signals, list):
+        signals = []
+    seen = set()
+    deduped = []
+    for item in signals:
+        if isinstance(item, dict):
+            key = (item.get("title", "") + "|" + item.get("source", "")).strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                deduped.append(item)
+    for item in items:
+        if isinstance(item, dict):
+            key = (item.get("title", "") + "|" + item.get("source", "")).strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                deduped.append(item)
+    save_state("signals", deduped[-1000:])
+
+
+def remember_inbox(items: list[dict[str, Any]]) -> None:
+    inbox = load_state("inbox", [])
+    if not isinstance(inbox, list):
+        inbox = []
+    inbox.extend(items)
+    save_state("inbox", inbox[-1000:])
+
+
+def remember_approvals(items: list[dict[str, Any]]) -> None:
+    approvals = load_state("approvals", [])
+    if not isinstance(approvals, list):
+        approvals = []
+    approvals.extend(items)
+    save_state("approvals", approvals[-1000:])
