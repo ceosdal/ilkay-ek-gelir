@@ -10,7 +10,8 @@ Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platforml
 - RSS ve benzeri akışlardan sosyal sinyal ve fırsat başlıklarını toplar.
 - CSV içindeki işletmeler için kişiselleştirilmiş teklif taslakları çıkarır.
 - Gelen mesajları inbox mantığıyla sınıflandırır ve yanıt önerisi üretir.
-- Onay bekleyen içerikleri approval kuyruğuna yazar.
+- Onay bekleyen içerikleri approval kuyruğunda tutar.
+- Yayın öncesi publish-ready paket oluşturur.
 - Günlük manifest, özet, analytics ve repurpose paketleri üretir.
 - Durumu `state/` altında saklayarak tekrarları azaltır.
 
@@ -38,27 +39,31 @@ Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platforml
    - İçeriği platform bazında zamanlar.
    - Best-time-to-post mantığıyla yayın planı çıkarır.
 
-6. `scripts/deals_digest.py`
+6. `scripts/publisher.py`
+   - Schedule + platform varyantlarını birleştirir.
+   - Yayına hazır paket üretir.
+
+7. `scripts/deals_digest.py`
    - `DEAL_FEEDS` çevre değişkeninden RSS akışlarını okur.
    - Fırsatları puanlar ve özetler.
 
-7. `scripts/lead_outreach.py`
+8. `scripts/lead_outreach.py`
    - `data/leads.csv` dosyasından işletme satırlarını okur.
    - Her satır için teklif metni ve mesaj varyasyonları üretir.
 
-8. `scripts/inbox.py`
+9. `scripts/inbox.py`
    - `data/inbox_messages.csv` veya `state/inbox_incoming.json` içeriğini sınıflar.
    - Cevap önerisi üretir.
 
-9. `scripts/approval_queue.py`
-   - Yayına hazır öğeleri onay kuyruğunda tutar.
-   - Pending / approved / rejected görünümü üretir.
+10. `scripts/approval_queue.py`
+    - Yayına hazır öğeleri onay kuyruğunda tutar.
+    - Pending / approved / rejected görünümü üretir.
 
-10. `scripts/analytics.py`
+11. `scripts/analytics.py`
     - Son koşuları, konu tekrarlarını, lead ve fırsat yoğunluğunu analiz eder.
     - Hangi yöne odaklanılması gerektiğini özetler.
 
-11. `scripts/orchestrator.py`
+12. `scripts/orchestrator.py`
     - Tüm akışı tek komuttan çalıştırır.
     - `output/manifest_YYYY-MM-DD.json` ve `output/daily_summary_YYYY-MM-DD.md` üretir.
     - `state/` altında son çalışmaları, sinyalleri, lead’leri ve inbox kayıtlarını saklar.
@@ -101,6 +106,7 @@ python scripts/orchestrator.py
 - `output/content_YYYY-MM-DD.json`
 - `output/repurpose_YYYY-MM-DD.json`
 - `output/schedule_YYYY-MM-DD.json`
+- `output/publish_plan_YYYY-MM-DD.json`
 - `output/deals_YYYY-MM-DD.json`
 - `output/outreach_YYYY-MM-DD.json`
 - `output/inbox_YYYY-MM-DD.json`
@@ -120,6 +126,7 @@ Bu repo, tek bir hesapla çoklu gelir hattı kurmak için tasarlanmıştır:
 - inbox yanıt sınıflandırması
 - içerik repurpose ve platform adaptasyonu
 - approval workflow
+- publish-ready paketleme
 - dijital ürün ve hizmet paketleme
 - tekrar eden günlük çalışma döngüsü
 
