@@ -30,6 +30,8 @@ def validate(today: str) -> dict[str, Any]:
         "inbox",
         "approvals",
         "analytics",
+        "focus_plan",
+        "healthcheck",
     ]
     for section in required_sections:
         _assert(section in manifest, f"manifest missing section: {section}")
@@ -37,6 +39,8 @@ def validate(today: str) -> dict[str, Any]:
     content = manifest.get("content", {})
     publish_plan = manifest.get("publish_plan", {})
     approvals = manifest.get("approvals", {})
+    focus_plan = manifest.get("focus_plan", {})
+    healthcheck = manifest.get("healthcheck", {})
 
     _assert(isinstance(content, dict), "content section invalid")
     _assert(bool(content.get("topic")), "content topic missing")
@@ -47,6 +51,9 @@ def validate(today: str) -> dict[str, Any]:
         "publish_plan count mismatch",
     )
     _assert(isinstance(approvals.get("pending", []), list), "approval queue invalid")
+    _assert(isinstance(focus_plan.get("plan", []), list), "focus plan invalid")
+    _assert(len(focus_plan.get("plan", [])) == 7, "focus plan should contain 7 days")
+    _assert("ok" in healthcheck, "healthcheck missing ok flag")
 
     return {
         "date": today,
@@ -54,6 +61,8 @@ def validate(today: str) -> dict[str, Any]:
         "manifest_keys": sorted(manifest.keys()),
         "publish_item_count": len(publish_plan.get("items", [])),
         "approval_pending": len(approvals.get("pending", [])),
+        "focus_days": len(focus_plan.get("plan", [])),
+        "healthcheck_ok": bool(healthcheck.get("ok", False)),
     }
 
 
@@ -75,6 +84,8 @@ def main() -> None:
                 f"- valid: {result['valid']}",
                 f"- publish items: {result['publish_item_count']}",
                 f"- approval pending: {result['approval_pending']}",
+                f"- focus days: {result['focus_days']}",
+                f"- healthcheck ok: {result['healthcheck_ok']}",
             ]
         )
         + "\n",
