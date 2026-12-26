@@ -1,0 +1,17 @@
+name: Seed Shopier Products
+
+on:
+  workflow_dispatch:
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    env:
+      SHOPIER_API_KEY: ${{ secrets.SHOPIER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Create 3 Yildiz Dijital Studyo products on Shopier
+        run: python scripts/seed_shopier_products.py
