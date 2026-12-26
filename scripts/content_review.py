@@ -5,12 +5,12 @@ from pathlib import Path
 from typing import Any
 
 from quality_gate import score_content
-from runtime import clamp_text, ensure_dir, normalize_whitespace, read_json, write_json, write_text
+from runtime import ensure_dir, normalize_whitespace, read_json, write_json, write_text
 
 
 VOICE_HINTS = {
     "premium": ["premium", "kurumsal", "güven", "net"],
-    "direct": ["tek mesaj", "tek fayda", "tek CTA", "kısa"],
+    "direct": ["tek mesaj", "tek fayda", "tek cta", "kısa"],
     "friendly": ["samimi", "yumuşak", "insan", "destek"],
 }
 
@@ -20,9 +20,10 @@ def _read(path: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
-def _match_voice(text: str, voice: dict[str, Any]) -> list[str]:
+def _match_voice(text: str, voice: dict[str, Any]) -> tuple[list[str], list[str]]:
     normalized = normalize_whitespace(text).lower()
     issues: list[str] = []
+    positives: list[str] = []
 
     avoid = voice.get("avoid", []) if isinstance(voice, dict) else []
     for item in avoid if isinstance(avoid, list) else []:
@@ -31,14 +32,15 @@ def _match_voice(text: str, voice: dict[str, Any]) -> list[str]:
 
     for label, keywords in VOICE_HINTS.items():
         if any(keyword in normalized for keyword in keywords):
-            break
-    else:
+            positives.append(label)
+
+    if not positives:
         issues.append("Ton çok genel kaldı")
 
     if len(normalized) < 80:
         issues.append("Metin kısa")
 
-    return issues
+    return issues, positives
 
 
 def review(content: dict[str, Any], voice: dict[str, Any]) -> dict[str, Any]:
@@ -48,11 +50,13 @@ def review(content: dict[str, Any], voice: dict[str, Any]) -> dict[str, Any]:
     joined = f"{script}\n{caption}\n{cta}"
 
     content_score = score_content(content)
-    voice_issues = _match_voice(joined, voice)
+    voice_issues, positives = _match_voice(joined, voice)
     score = int(content_score.get("score", 0))
 
+    if positives:
+        score += min(10, len(positives) * 3)
     if voice_issues:
-        score -= min(30, len(voice_issues) * 8)
+        score -= min(24, len(voice_issues) * 6)
 
     if not content.get("topic"):
         score -= 20
@@ -71,6 +75,7 @@ def review(content: dict[str, Any], voice: dict[str, Any]) -> dict[str, Any]:
         "score": score,
         "content_quality": content_score,
         "voice_issues": voice_issues,
+        "voice_hits": positives,
         "recommendations": recommendations,
         "summary": " / ".join(voice_issues[:3]) if voice_issues else "Uyumlu",
     }
@@ -90,6 +95,7 @@ def main() -> None:
             "score": 0,
             "summary": "Content output bulunamadi",
             "voice_issues": ["content missing"],
+            "voice_hits": [],
             "recommendations": ["Önce content_factory çalıştır"],
         }
     else:
@@ -103,6 +109,11 @@ def main() -> None:
     lines = [f"# Content Review ({today})\n"]
     lines.append(f"- Score: {result.get('score', 0)}")
     lines.append(f"- Summary: {result.get('summary', '')}\n")
+    if result.get("voice_hits"):
+        lines.append("## Voice hits")
+        for hit in result["voice_hits"]:
+            lines.append(f"- {hit}")
+        lines.append("")
     if result.get("voice_issues"):
         lines.append("## Voice issues")
         for issue in result["voice_issues"]:
