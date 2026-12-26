@@ -1,35 +1,67 @@
 # ilkay-ek-gelir
 
 Bu repo, organik büyüme ve ek gelir üretimi için tasarlanmış ücretsiz bir otomasyon omurgasıdır.
-Amaç; içerik üretmek, fırsat taramak, yerel işletmelere teklif taslakları hazırlamak ve günlük bir çalışma manifestosu üretmektir.
+Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platformlara uyarlamak, fırsat ve lead taramak, inbox cevaplarını sınıflamak, approval kuyruğu oluşturmak ve günlük bir çalışma manifestosu üretmektir.
 
 ## Neler yapar?
 
 - Günlük kısa video / sosyal içerik paketi üretir.
-- RSS ve benzeri akışlardan fırsat başlıklarını toplar.
+- İçeriği Instagram, TikTok, LinkedIn, X ve YouTube Shorts için uyarlayabilir.
+- RSS ve benzeri akışlardan sosyal sinyal ve fırsat başlıklarını toplar.
 - CSV içindeki işletmeler için kişiselleştirilmiş teklif taslakları çıkarır.
-- Her gün bir manifest, bir özet ve markdown çıktı üretir.
+- Gelen mesajları inbox mantığıyla sınıflandırır ve yanıt önerisi üretir.
+- Onay bekleyen içerikleri approval kuyruğuna yazar.
+- Günlük manifest, özet, analytics ve repurpose paketleri üretir.
 - Durumu `state/` altında saklayarak tekrarları azaltır.
 
 ## Çalışma modeli
 
-1. `scripts/content_factory.py`
+1. `scripts/brand_registry.py`
+   - Çok markalı çalışma için `data/brands.csv` dosyasını okur.
+   - Aktif marka(lar)ı ayıklar.
+
+2. `scripts/social_signals.py`
+   - `TREND_FEEDS`, `SOCIAL_FEEDS` veya `DEAL_FEEDS` üzerinden sinyal toplar.
+   - Anahtar kelimelere göre skor üretir.
+   - En iyi sinyalleri `state/signals.json` içine kaydeder.
+
+3. `scripts/content_factory.py`
    - İçerik konusu seçer.
    - Gemini varsa yapılandırılmış içerik paketi üretir.
    - Yoksa güvenli fallback metin üretir.
+   - Platform varyantlarını da hazırlar.
 
-2. `scripts/deals_digest.py`
+4. `scripts/repurpose_engine.py`
+   - İçeriği carousel, email, thread, story, thumbnail gibi formatlara dönüştürür.
+
+5. `scripts/scheduler.py`
+   - İçeriği platform bazında zamanlar.
+   - Best-time-to-post mantığıyla yayın planı çıkarır.
+
+6. `scripts/deals_digest.py`
    - `DEAL_FEEDS` çevre değişkeninden RSS akışlarını okur.
    - Fırsatları puanlar ve özetler.
 
-3. `scripts/lead_outreach.py`
+7. `scripts/lead_outreach.py`
    - `data/leads.csv` dosyasından işletme satırlarını okur.
    - Her satır için teklif metni ve mesaj varyasyonları üretir.
 
-4. `scripts/orchestrator.py`
-   - Tüm akışı tek komuttan çalıştırır.
-   - `output/manifest_YYYY-MM-DD.json` ve `output/daily_summary_YYYY-MM-DD.md` üretir.
-   - `state/` altında son çalışmaları saklar.
+8. `scripts/inbox.py`
+   - `data/inbox_messages.csv` veya `state/inbox_incoming.json` içeriğini sınıflar.
+   - Cevap önerisi üretir.
+
+9. `scripts/approval_queue.py`
+   - Yayına hazır öğeleri onay kuyruğunda tutar.
+   - Pending / approved / rejected görünümü üretir.
+
+10. `scripts/analytics.py`
+    - Son koşuları, konu tekrarlarını, lead ve fırsat yoğunluğunu analiz eder.
+    - Hangi yöne odaklanılması gerektiğini özetler.
+
+11. `scripts/orchestrator.py`
+    - Tüm akışı tek komuttan çalıştırır.
+    - `output/manifest_YYYY-MM-DD.json` ve `output/daily_summary_YYYY-MM-DD.md` üretir.
+    - `state/` altında son çalışmaları, sinyalleri, lead’leri ve inbox kayıtlarını saklar.
 
 ## Kurulum
 
@@ -40,7 +72,11 @@ pip install -r requirements.txt
 ## Gerekli dosyalar
 
 - `data/leads.csv` — işletme listesi
+- `data/brands.csv` — çok marka çalışması için marka listesi
+- `data/inbox_messages.csv` — örnek inbox mesajları
 - `DEAL_FEEDS` — RSS adresleri, virgülle ayrılmış
+- `SOCIAL_FEEDS` / `TREND_FEEDS` — sinyal akışları
+- `TREND_KEYWORDS` — opsiyonel anahtar kelime listesi
 - `GEMINI_API_KEY` — varsa içerik motoru daha güçlü çalışır
 - `GEMINI_MODEL` — opsiyonel model adı
 - `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` — opsiyonel bildirim
@@ -61,9 +97,15 @@ python scripts/orchestrator.py
 
 ## Çıktılar
 
+- `output/signals_YYYY-MM-DD.json`
 - `output/content_YYYY-MM-DD.json`
+- `output/repurpose_YYYY-MM-DD.json`
+- `output/schedule_YYYY-MM-DD.json`
 - `output/deals_YYYY-MM-DD.json`
 - `output/outreach_YYYY-MM-DD.json`
+- `output/inbox_YYYY-MM-DD.json`
+- `output/approval_queue_YYYY-MM-DD.json`
+- `output/analytics_YYYY-MM-DD.json`
 - `output/manifest_YYYY-MM-DD.json`
 - `output/daily_summary_YYYY-MM-DD.md`
 
@@ -74,6 +116,10 @@ Bu repo, tek bir hesapla çoklu gelir hattı kurmak için tasarlanmıştır:
 - organik içerik büyümesi
 - lead toplama
 - hızlı teklif üretimi
+- trend/sinyal analizi
+- inbox yanıt sınıflandırması
+- içerik repurpose ve platform adaptasyonu
+- approval workflow
 - dijital ürün ve hizmet paketleme
 - tekrar eden günlük çalışma döngüsü
 
