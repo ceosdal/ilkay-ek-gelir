@@ -1,12 +1,16 @@
 # ilkay-ek-gelir
 
-Bu repo, organik büyüme ve ek gelir üretimi için tasarlanmış ücretsiz bir otomasyon omurgasıdır.
-Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platformlara uyarlamak, fırsat ve lead taramak, inbox cevaplarını sınıflamak, approval kuyruğu oluşturmak, sağlık kontrolü yapmak, 7 günlük odak planı üretmek, günlük bildirimi göndermek ve günlük bir çalışma manifestosu üretmektir.
+Bu repo, organik büyüme ve ek gelir üretimi için tasarlanmış ücretsiz bir otomasyon omurgasıdır.  
+Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platformlara uyarlamak, fırsat ve lead taramak, inbox cevaplarını sınıflamak, approval kuyruğu oluşturmak, marka sesiyle uyum kontrolü yapmak, içerik review ve strateji katmanları üretmek, sağlık kontrolü yapmak, kampanya planı ve 7 günlük odak planı üretmek, günlük bildirim özeti oluşturmak ve günlük bir çalışma manifestosu üretmektir.
 
 ## Neler yapar?
 
 - Günlük kısa video / sosyal içerik paketi üretir.
 - İçeriği Instagram, TikTok, LinkedIn, X ve YouTube Shorts için uyarlayabilir.
+- `brand_voice.py` ile marka sesi ve ton kuralları çıkarır.
+- `content_review.py` ile içerik / marka sesi uyumu kontrol edilir.
+- `campaign_planner.py` ile 7 günlük kampanya planı üretir.
+- `strategy_report.py` ile yönetici özeti ve stratejik öneri üretir.
 - RSS ve benzeri akışlardan sosyal sinyal ve fırsat başlıklarını toplar.
 - CSV içindeki işletmeler için kişiselleştirilmiş teklif taslakları çıkarır.
 - Gelen mesajları inbox mantığıyla sınıflandırır ve yanıt önerisi üretir.
@@ -24,62 +28,77 @@ Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platforml
    - Çok markalı çalışma için `data/brands.csv` dosyasını okur.
    - Aktif marka(lar)ı ayıklar.
 
-2. `scripts/social_signals.py`
+2. `scripts/brand_voice.py`
+   - `data/brands.csv` içinden marka sesi ve ton kuralları çıkarır.
+   - `output/brand_voice_YYYY-MM-DD.json` üretir.
+
+3. `scripts/social_signals.py`
    - `TREND_FEEDS`, `SOCIAL_FEEDS` veya `DEAL_FEEDS` üzerinden sinyal toplar.
    - Anahtar kelimelere göre skor üretir.
    - En iyi sinyalleri `state/signals.json` içine kaydeder.
 
-3. `scripts/content_factory.py`
+4. `scripts/content_factory.py`
    - İçerik konusu seçer.
    - Gemini varsa yapılandırılmış içerik paketi üretir.
    - Yoksa güvenli fallback metin üretir.
    - Platform varyantlarını da hazırlar.
 
-4. `scripts/repurpose_engine.py`
+5. `scripts/content_review.py`
+   - İçerik ile marka sesi uyumunu kontrol eder.
+   - Review skoru ve öneriler üretir.
+
+6. `scripts/repurpose_engine.py`
    - İçeriği carousel, email, thread, story, thumbnail gibi formatlara dönüştürür.
 
-5. `scripts/scheduler.py`
+7. `scripts/scheduler.py`
    - İçeriği platform bazında zamanlar.
    - Best-time-to-post mantığıyla yayın planı çıkarır.
 
-6. `scripts/publisher.py`
+8. `scripts/publisher.py`
    - Schedule + platform varyantlarını birleştirir.
    - Yayına hazır paket üretir.
 
-7. `scripts/deals_digest.py`
-   - `DEAL_FEEDS` çevre değişkeninden RSS akışlarını okur.
-   - Fırsatları puanlar ve özetler.
+9. `scripts/campaign_planner.py`
+   - 7 günlük kampanya akışı üretir.
+   - Platform, format, goal ve KPI eşlemesi yapar.
 
-8. `scripts/lead_outreach.py`
-   - `data/leads.csv` dosyasından işletme satırlarını okur.
-   - Her satır için teklif metni ve mesaj varyasyonları üretir.
+10. `scripts/deals_digest.py`
+    - `DEAL_FEEDS` çevre değişkeninden RSS akışlarını okur.
+    - Fırsatları puanlar ve özetler.
 
-9. `scripts/inbox.py`
-   - `data/inbox_messages.csv` veya `state/inbox_incoming.json` içeriğini sınıflar.
-   - Cevap önerisi üretir.
+11. `scripts/lead_outreach.py`
+    - `data/leads.csv` dosyasından işletme satırlarını okur.
+    - Her satır için teklif metni ve mesaj varyasyonları üretir.
 
-10. `scripts/approval_queue.py`
+12. `scripts/inbox.py`
+    - `data/inbox_messages.csv` veya `state/inbox_incoming.json` içeriğini sınıflar.
+    - Cevap önerisi üretir.
+
+13. `scripts/approval_queue.py`
     - Yayına hazır öğeleri onay kuyruğunda tutar.
     - Pending / approved / rejected görünümü üretir.
 
-11. `scripts/analytics.py`
+14. `scripts/analytics.py`
     - Son koşuları, konu tekrarlarını, lead ve fırsat yoğunluğunu analiz eder.
     - Hangi yöne odaklanılması gerektiğini özetler.
 
-12. `scripts/focus_planner.py`
+15. `scripts/focus_planner.py`
     - Analytics ve manifest üzerinden 7 günlük odak planı üretir.
 
-13. `scripts/healthcheck.py`
+16. `scripts/healthcheck.py`
     - Üretilen artefact’lerin varlığını ve temel şemasını doğrular.
 
-14. `scripts/notifier.py`
+17. `scripts/strategy_report.py`
+    - Manifest, brand voice, review ve campaign plan üzerinden stratejik yönetici özeti üretir.
+
+18. `scripts/notifier.py`
     - Günün kısa özetini üretir.
-    - Telegram secrets varsa mesaj gönderir; yoksa yerel dosya bırakır.
+    - Telegram secret varsa mesaj gönderir; yoksa yerel dosya bırakır.
 
-15. `scripts/validate_pipeline.py`
+19. `scripts/validate_pipeline.py`
     - Üretilen artefact’lerin varlığını ve temel şemasını doğrular.
 
-16. `scripts/orchestrator.py`
+20. `scripts/orchestrator.py`
     - Tüm akışı tek komuttan çalıştırır.
     - `output/manifest_YYYY-MM-DD.json` ve `output/daily_summary_YYYY-MM-DD.md` üretir.
     - `state/` altında son çalışmaları, sinyalleri, lead’leri, inbox kayıtlarını ve plan geçmişini saklar.
@@ -126,6 +145,10 @@ python scripts/healthcheck.py --date 2026-12-26
 
 ## Çıktılar
 
+- `output/brand_voice_YYYY-MM-DD.json`
+- `output/content_review_YYYY-MM-DD.json`
+- `output/campaign_plan_YYYY-MM-DD.json`
+- `output/strategy_report_YYYY-MM-DD.json`
 - `output/signals_YYYY-MM-DD.json`
 - `output/content_YYYY-MM-DD.json`
 - `output/repurpose_YYYY-MM-DD.json`
@@ -155,6 +178,9 @@ Bu repo, tek bir hesapla çoklu gelir hattı kurmak için tasarlanmıştır:
 - lead toplama
 - hızlı teklif üretimi
 - trend/sinyal analizi
+- marka sesi tutarlılığı
+- içerik review ve kalite kontrol
+- campaign plan ve strateji raporu
 - inbox yanıt sınıflandırması
 - içerik repurpose ve platform adaptasyonu
 - approval workflow
