@@ -1,0 +1,39 @@
+{
+  "brand": "Y?ld?z Dijital St?dyo",
+  "updated_at": "2026-12-26T22:02:00+03:00",
+  "products": [
+    {
+      "id": "54707114",
+      "slug": "sosyal-medya-otomasyonu",
+      "name": "7/24 Sosyal Medya ??erik ve Payla??m Otomasyonu",
+      "price": 499.0,
+      "currency": "TRY",
+      "conversion_url": "https://www.shopier.com/54707114",
+      "conversion_keyword": "SOSYAL",
+      "soft_sell_hint": "?lk yorumda Shopier linki",
+      "status": "live"
+    },
+    {
+      "id": "54707115",
+      "slug": "whatsapp-dm-otomasyonu",
+      "name": "WhatsApp ve DM M??teri Kar??lama / Sipari? Takip Otomasyonu",
+      "price": 699.0,
+      "currency": "TRY",
+      "conversion_url": "https://www.shopier.com/54707115",
+      "conversion_keyword": "MESAJ",
+      "soft_sell_hint": "?lk yorumda Shopier linki",
+      "status": "live"
+    },
+    {
+      "id": "54707116",
+      "slug": "raporlama-teklif-sistemi",
+      "name": "KOB? ve E-Ticaret Otomatik Raporlama / Teklif Sistemi",
+      "price": 899.0,
+      "currency": "TRY",
+      "conversion_url": "https://www.shopier.com/54707116",
+      "conversion_keyword": "RAPOR",
+      "soft_sell_hint": "?lk yorumda Shopier linki",
+      "status": "live"
+    }
+  ]
+}
