@@ -32,6 +32,7 @@ def build_message(manifest: dict[str, Any]) -> str:
     strategy_score = manifest.get('strategy_report', {}).get('score', 0)
     learning_shift = manifest.get('learning_loop', {}).get('focus_shift', 'yok')
     health_ok = bool(manifest.get('healthcheck', {}).get('ok', False))
+    health_status = 'OK' if health_ok else 'ISSUE'
     gatekeeper = manifest.get('gatekeeper', {}) if isinstance(manifest.get('gatekeeper', {}), dict) else {}
     gate_status = str(gatekeeper.get('status', 'unknown'))
     ready_count = int(gatekeeper.get('ready_to_publish', 0) or 0)
@@ -51,7 +52,7 @@ def build_message(manifest: dict[str, Any]) -> str:
         f'Lead: {lead_count} | Fırsat: {deal_count}',
         f'Gatekeeper: {gate_status} | Ready: {ready_count} | Quarantine: {quarantine_count}',
         f'Video: {video_status} | Social: {social_count} | Community: {community_count}',
-        f'Healthcheck: {'OK' if health_ok else 'ISSUE'}',
+        f'Healthcheck: {health_status}',
         f'Campaign: {campaign_days} gün | Learning: {learning_shift}',
         f'Öncelik: {next_action}',
     ]
