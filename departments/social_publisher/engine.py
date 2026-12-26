@@ -251,27 +251,23 @@ def publish_facebook_post(item: PublishQueueItem, *, dry_run: bool = True) -> Pl
             warnings=warnings,
         )
 
-    endpoint = f"https://graph.facebook.com/v19.0/{page_id}/feed"
+    graph_version = os.getenv("FACEBOOK_GRAPH_VERSION", "v21.0").strip().lstrip("/") or "v21.0"
+    endpoint = f"https://graph.facebook.com/{graph_version}/{page_id}/feed"
     payload = {
         "message": item.text,
         "access_token": token,
+        "published": 1,
     }
     if item.link:
         payload["link"] = item.link
     response = requests.post(endpoint, data=payload, timeout=45)
     if response.status_code >= 400:
-        return PlatformPublishResult(
-            platform="facebook",
-            status="failed",
-            dry_run=False,
-            message=f"Facebook HTTP {response.status_code}",
-            provider="facebook_graph_api",
-            payload={"request": payload, "response": response.text[:500]},
-            warnings=["Posting failed; keeping dry-run fallback locally"],
-        )
+        raise RuntimeError(f"Facebook HTTP {response.status_code}: {response.text[:500]}")
 
     data = response.json() if response.content else {}
-    post_id = str(data.get("id", ""))
+    post_id = str(data.get("id", "")).strip()
+    if not post_id:
+        raise RuntimeError(f"Facebook response missing post id: {data}")
     return PlatformPublishResult(
         platform="facebook",
         status="published",
