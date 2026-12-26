@@ -1,7 +1,7 @@
 # ilkay-ek-gelir
 
 Bu repo, organik büyüme ve ek gelir üretimi için tasarlanmış ücretsiz bir otomasyon omurgasıdır.
-Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platformlara uyarlamak, fırsat ve lead taramak, inbox cevaplarını sınıflamak, approval kuyruğu oluşturmak ve günlük bir çalışma manifestosu üretmektir.
+Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platformlara uyarlamak, fırsat ve lead taramak, inbox cevaplarını sınıflamak, approval kuyruğu oluşturmak, sağlık kontrolü yapmak, 7 günlük odak planı üretmek ve günlük bir çalışma manifestosu üretmektir.
 
 ## Neler yapar?
 
@@ -12,6 +12,8 @@ Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platforml
 - Gelen mesajları inbox mantığıyla sınıflandırır ve yanıt önerisi üretir.
 - Onay bekleyen içerikleri approval kuyruğunda tutar.
 - Yayın öncesi publish-ready paket oluşturur.
+- Analitik üzerinden 7 günlük odak planı üretir.
+- Günlük healthcheck ile eksik artefact’leri işaretler.
 - Günlük manifest, özet, analytics ve repurpose paketleri üretir.
 - Durumu `state/` altında saklayarak tekrarları azaltır.
 
@@ -63,13 +65,19 @@ Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platforml
     - Son koşuları, konu tekrarlarını, lead ve fırsat yoğunluğunu analiz eder.
     - Hangi yöne odaklanılması gerektiğini özetler.
 
-12. `scripts/validate_pipeline.py`
+12. `scripts/focus_planner.py`
+    - Analytics ve manifest üzerinden 7 günlük odak planı üretir.
+
+13. `scripts/healthcheck.py`
     - Üretilen artefact’lerin varlığını ve temel şemasını doğrular.
 
-13. `scripts/orchestrator.py`
+14. `scripts/validate_pipeline.py`
+    - Üretilen artefact’lerin varlığını ve temel şemasını doğrular.
+
+15. `scripts/orchestrator.py`
     - Tüm akışı tek komuttan çalıştırır.
     - `output/manifest_YYYY-MM-DD.json` ve `output/daily_summary_YYYY-MM-DD.md` üretir.
-    - `state/` altında son çalışmaları, sinyalleri, lead’leri ve inbox kayıtlarını saklar.
+    - `state/` altında son çalışmaları, sinyalleri, lead’leri, inbox kayıtlarını ve plan geçmişini saklar.
 
 ## Kurulum
 
@@ -108,6 +116,7 @@ python scripts/orchestrator.py
 ```bash
 python -m unittest discover -s tests -p "test_*.py" -v
 python scripts/validate_pipeline.py --date 2026-12-26
+python scripts/healthcheck.py --date 2026-12-26
 ```
 
 ## Çıktılar
@@ -122,12 +131,14 @@ python scripts/validate_pipeline.py --date 2026-12-26
 - `output/inbox_YYYY-MM-DD.json`
 - `output/approval_queue_YYYY-MM-DD.json`
 - `output/analytics_YYYY-MM-DD.json`
+- `output/focus_plan_YYYY-MM-DD.json`
+- `output/healthcheck_YYYY-MM-DD.json`
 - `output/manifest_YYYY-MM-DD.json`
 - `output/daily_summary_YYYY-MM-DD.md`
 
 ## CI
 
-Repo, `.github/workflows/ci.yml` ile otomatik test ve pipeline doğrulaması çalıştırır.
+Repo, `.github/workflows/ci.yml` ile otomatik test, pipeline doğrulaması ve healthcheck çalıştırır.
 
 ## Hedef mimari
 
@@ -141,6 +152,8 @@ Bu repo, tek bir hesapla çoklu gelir hattı kurmak için tasarlanmıştır:
 - içerik repurpose ve platform adaptasyonu
 - approval workflow
 - publish-ready paketleme
+- günlük sağlık kontrolü
+- 7 günlük odak planı
 - dijital ürün ve hizmet paketleme
 - tekrar eden günlük çalışma döngüsü
 
