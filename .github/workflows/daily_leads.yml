@@ -1,0 +1,31 @@
+﻿name: Daily 100 Business Lead Analyzer
+
+on:
+  schedule:
+    - cron: '30 5 * * *'   # 08:30 TR
+  workflow_dispatch:
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Analyze up to 100 Turkish businesses with real need signals
+        run: python scripts/lead_research_engine.py
+      - name: Upload daily leads CSV artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-leads-csv
+          path: output/daily_leads/*.csv
+      - name: Save seen leads history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/seen_leads.json output/daily_leads/ || true
+          git commit -m "chore: update daily analyzed business leads" || true
+          git push || true
