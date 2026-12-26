@@ -32,7 +32,11 @@ REQUIRED_OUTPUTS = [
     'shopier_catalog',
     'manifest',
     'daily_summary',
+    'social_publish',
+    'community_closer',
+    'video_bundle',
 ]
+
 
 
 def _path(prefix: str, today: str) -> Path:
@@ -73,6 +77,9 @@ def healthcheck(today: str) -> dict[str, Any]:
         product_factory = manifest.get('product_factory', {}) if isinstance(manifest.get('product_factory', {}), dict) else {}
         revenue_optimizer = manifest.get('revenue_optimizer', {}) if isinstance(manifest.get('revenue_optimizer', {}), dict) else {}
         learning_loop = manifest.get('learning_loop', {}) if isinstance(manifest.get('learning_loop', {}), dict) else {}
+        social_publish = manifest.get('social_publish', {}) if isinstance(manifest.get('social_publish', {}), dict) else {}
+        community_closer = manifest.get('community_closer', {}) if isinstance(manifest.get('community_closer', {}), dict) else {}
+        video_bundle = manifest.get('video_bundle', {}) if isinstance(manifest.get('video_bundle', {}), dict) else {}
         if not content.get('topic'):
             issues.append('manifest content topic missing')
         if gatekeeper.get('status') not in {'ready_to_publish', 'quarantine'}:
@@ -89,6 +96,12 @@ def healthcheck(today: str) -> dict[str, Any]:
             issues.append('revenue optimizer score missing')
         if 'focus_shift' not in learning_loop:
             issues.append('learning loop focus missing')
+        if not social_publish:
+            warnings.append('social publish bundle missing or dry run only')
+        if not community_closer:
+            warnings.append('community closer bundle missing or dry run only')
+        if not video_bundle:
+            warnings.append('video bundle missing or fallback rendered')
     else:
         issues.append('manifest invalid')
 
