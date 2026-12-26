@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import urllib.request
 import urllib.error
 from pathlib import Path
@@ -66,6 +67,7 @@ def main() -> None:
         print("HATA: SHOPIER_API_KEY ortam degiskeni tanimli degil.")
         return
 
+    failed = 0
     for item in PRODUCTS:
         payload = {
             "title": item["title"],
@@ -82,6 +84,7 @@ def main() -> None:
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
                 "Accept": "application/json",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
             },
             method="POST",
         )
@@ -91,9 +94,14 @@ def main() -> None:
                 print(f"OK OLUSTURULDU: {item['title']} | ID: {body.get('id')} | URL: {body.get('url')}")
         except urllib.error.HTTPError as e:
             err = e.read().decode("utf-8", errors="replace")
+            failed += 1
             print(f"HATA ({e.code}): {item['title']} -> {err[:300]}")
         except Exception as e:
+            failed += 1
             print(f"HATA: {item['title']} -> {e}")
+
+    if failed:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
