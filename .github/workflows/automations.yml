@@ -30,34 +30,37 @@ jobs:
       - name: Bagimliliklari kur
         run: pip install -r requirements.txt
 
-      - name: Otomasyonlari calistir ve bildir
+      - name: Tek akislı orkestratoru calistir
+        run: python scripts/orchestrator.py
+
+      - name: Gunluk ozeti oku ve bildir
         shell: bash
         run: |
           source scripts/common.sh
           chmod +x scripts/common.sh
 
-          log "Icerik fabrikasi basladi"
-          python scripts/content_factory.py
-
-          log "Firsat tarayici basladi"
-          python scripts/deals_digest.py
-
-          log "Yerel isletme teklif motoru basladi"
-          python scripts/lead_outreach.py
-
           TODAY=$(date -u '+%Y-%m-%d')
-          DEAL_COUNT=$(TODAY="$TODAY" python -c "import json, os; d=json.load(open(f'output/deals_{os.environ[\"TODAY\"]}.json', encoding='utf-8')); print(d['count'])")
-          LEAD_COUNT=$(TODAY="$TODAY" python -c "import json, os; d=json.load(open(f'output/outreach_{os.environ[\"TODAY\"]}.json', encoding='utf-8')); print(d['count'])")
-          TOPIC=$(TODAY="$TODAY" python -c "import json, os; d=json.load(open(f'output/content_{os.environ[\"TODAY\"]}.json', encoding='utf-8')); print(d['topic'])")
+          MANIFEST="output/manifest_${TODAY}.json"
+          SUMMARY="output/daily_summary_${TODAY}.md"
 
-          MSG="Otomasyon tamamlandi (${TODAY}) - Konu: ${TOPIC} - Firsat: ${DEAL_COUNT} - Teklif: ${LEAD_COUNT}"
+          CONTENT_TOPIC=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('content', {}).get('topic', ''))")
+          CONTENT_SCORE=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('content_quality', {}).get('score', 0))")
+          DEAL_COUNT=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('deals', {}).get('count', 0))")
+          LEAD_COUNT=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('outreach', {}).get('count', 0))")
+          NEXT_ACTION=$(python -c "import json; print(json.load(open('${MANIFEST}', encoding='utf-8')).get('next_best_action', '').replace('\n', ' '))")
+
+          MSG="Otomasyon tamamlandi (${TODAY}) | Konu: ${CONTENT_TOPIC} | Icerik skoru: ${CONTENT_SCORE} | Firsat: ${DEAL_COUNT} | Lead: ${LEAD_COUNT} | Sonraki aksiyon: ${NEXT_ACTION}"
           send_telegram "$MSG"
 
-      - name: Ciktiları Artifact olarak sakla
+          echo "--- Gunluk Ozet ---"
+          cat "$SUMMARY"
+
+      - name: Ciktilari Artifact olarak sakla
         uses: actions/upload-artifact@v4
         with:
           name: automation-outputs-${{ github.run_id }}
           path: |
             output/*.json
             output/*.md
+            state/*.json
           retention-days: 14
