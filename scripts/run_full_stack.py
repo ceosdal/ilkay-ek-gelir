@@ -463,6 +463,7 @@ def main() -> None:
         'schedule': schedule,
     }
     social_publish = publish_social_bundle(manifest_stub, shopier_bundle, social_accounts, dry_run=(decision.status != 'ready_to_publish'))
+    print('=== SOCIAL PUBLISH SONUC ===', social_publish)
     community_closer = build_closer_bundle(
         manifest_stub,
         shopier_bundle,
