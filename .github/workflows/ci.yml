@@ -18,17 +18,17 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: '3.11'
+          cache: 'pip'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
       - name: Run unit smoke tests
-        run: python -m unittest discover -s tests -p "test_*.py" -v
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
 
-      - name: Run pipeline
-        run: python scripts/orchestrator.py
+      - name: Run full stack pipeline
+        run: python scripts/run_full_stack.py
 
       - name: Validate pipeline outputs
         run: python scripts/validate_pipeline.py --date "$(date -u +%F)"
