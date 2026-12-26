@@ -63,7 +63,10 @@ Amaç; sosyal sinyalleri okumak, içerik üretmek, içerikleri farklı platforml
     - Son koşuları, konu tekrarlarını, lead ve fırsat yoğunluğunu analiz eder.
     - Hangi yöne odaklanılması gerektiğini özetler.
 
-12. `scripts/orchestrator.py`
+12. `scripts/validate_pipeline.py`
+    - Üretilen artefact’lerin varlığını ve temel şemasını doğrular.
+
+13. `scripts/orchestrator.py`
     - Tüm akışı tek komuttan çalıştırır.
     - `output/manifest_YYYY-MM-DD.json` ve `output/daily_summary_YYYY-MM-DD.md` üretir.
     - `state/` altında son çalışmaları, sinyalleri, lead’leri ve inbox kayıtlarını saklar.
@@ -100,6 +103,13 @@ isletme_adi,sektor,ilce,eksik,iletisim
 python scripts/orchestrator.py
 ```
 
+## Doğrulama ve test
+
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+python scripts/validate_pipeline.py --date 2026-12-26
+```
+
 ## Çıktılar
 
 - `output/signals_YYYY-MM-DD.json`
@@ -114,6 +124,10 @@ python scripts/orchestrator.py
 - `output/analytics_YYYY-MM-DD.json`
 - `output/manifest_YYYY-MM-DD.json`
 - `output/daily_summary_YYYY-MM-DD.md`
+
+## CI
+
+Repo, `.github/workflows/ci.yml` ile otomatik test ve pipeline doğrulaması çalıştırır.
 
 ## Hedef mimari
 
