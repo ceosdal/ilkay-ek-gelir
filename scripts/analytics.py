@@ -46,10 +46,15 @@ def main() -> None:
     avg_deals = round(sum(float(item.get("deals_count", 0) or 0) for item in recent_runs) / len(recent_runs), 2) if recent_runs else 0.0
     avg_leads = round(sum(float(item.get("lead_count", 0) or 0) for item in recent_runs) / len(recent_runs), 2) if recent_runs else 0.0
     avg_campaign_days = round(sum(float(item.get("campaign_days", 0) or 0) for item in recent_runs) / len(recent_runs), 2) if recent_runs else 0.0
+    campaign_today_path = Path("output") / f"campaign_plan_{today}.json"
+    campaign_today = read_json(campaign_today_path, {})
+    campaign_days_today = len(campaign_today.get("campaign", [])) if isinstance(campaign_today, dict) and isinstance(campaign_today.get("campaign", []), list) else 0
 
     recommendation = "En guclu sinyal, en yuksek quality score alan konu ve sektöre odaklan; sonraki 7 gunu onun etrafinda kur."
     if avg_review_score and avg_review_score < avg_content_score:
         recommendation = "Content review puani content quality'nin altinda; hook ve CTA'yi daha netlestir."
+    if campaign_days_today == 0:
+        recommendation = "Kampanya planı üretilmemiş; campaign planner çıktısını kontrol et."
 
     payload = {
         "date": today,
@@ -60,6 +65,9 @@ def main() -> None:
             "avg_deals": avg_deals,
             "avg_leads": avg_leads,
             "avg_campaign_days": avg_campaign_days,
+        },
+        "today": {
+            "campaign_days": campaign_days_today,
         },
         "top_topics": topic_counter.most_common(10),
         "top_sectors": sector_counter.most_common(10),
@@ -78,7 +86,8 @@ def main() -> None:
     lines.append(f"- 14 gun ortalama review skoru: {avg_review_score}")
     lines.append(f"- 14 gun ortalama fırsat sayisi: {avg_deals}")
     lines.append(f"- 14 gun ortalama lead sayisi: {avg_leads}")
-    lines.append(f"- 14 gun ortalama kampanya gün sayisi: {avg_campaign_days}\n")
+    lines.append(f"- 14 gun ortalama kampanya gün sayisi: {avg_campaign_days}")
+    lines.append(f"- Bugünün kampanya gün sayisi: {campaign_days_today}\n")
     lines.append("## Top Topics")
     for topic, count in payload["top_topics"][:10]:
         lines.append(f"- {topic}: {count}")
