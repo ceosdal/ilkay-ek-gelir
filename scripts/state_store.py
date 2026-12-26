@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from runtime import STATE_DIR, ensure_dir, read_json, write_json, utc_today
+from runtime import STATE_DIR, read_json, write_json, utc_today
 
 
 STATE_FILES = {
@@ -14,6 +14,7 @@ STATE_FILES = {
     "signals": STATE_DIR / "signals.json",
     "inbox": STATE_DIR / "inbox.json",
     "approvals": STATE_DIR / "approvals.json",
+    "plans": STATE_DIR / "plans.json",
 }
 
 
@@ -122,3 +123,11 @@ def remember_approvals(items: list[dict[str, Any]]) -> None:
         approvals = []
     approvals.extend(items)
     save_state("approvals", approvals[-1000:])
+
+
+def remember_plans(items: list[dict[str, Any]]) -> None:
+    plans = load_state("plans", [])
+    if not isinstance(plans, list):
+        plans = []
+    plans.extend(items)
+    save_state("plans", plans[-500:])
