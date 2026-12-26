@@ -15,6 +15,7 @@ STATE_FILES = {
     "inbox": STATE_DIR / "inbox.json",
     "approvals": STATE_DIR / "approvals.json",
     "plans": STATE_DIR / "plans.json",
+    "learnings": STATE_DIR / "learnings.json",
 }
 
 
@@ -131,3 +132,24 @@ def remember_plans(items: list[dict[str, Any]]) -> None:
         plans = []
     plans.extend(items)
     save_state("plans", plans[-500:])
+
+
+def remember_learnings(items: list[dict[str, Any]]) -> None:
+    learnings = load_state("learnings", [])
+    if not isinstance(learnings, list):
+        learnings = []
+    seen = set()
+    deduped = []
+    for item in learnings:
+        if isinstance(item, dict):
+            key = (item.get("focus_shift", "") + "|" + item.get("system_rule", "")).strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                deduped.append(item)
+    for item in items:
+        if isinstance(item, dict):
+            key = (item.get("focus_shift", "") + "|" + item.get("system_rule", "")).strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                deduped.append(item)
+    save_state("learnings", deduped[-200:])
