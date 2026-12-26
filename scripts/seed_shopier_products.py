@@ -11,6 +11,7 @@ PRODUCTS = [
     {
         "title": "7/24 Sosyal Medya Icerik ve Paylasim Otomasyonu | Yildiz Dijital Studyo",
         "price": "499.00",
+        "image_url": "https://raw.githubusercontent.com/ceosdal/ilkay-ek-gelir/main/output/shopier_covers/sosyal-medya.png",
         "description": (
             "Isletmeniz icin her gun duzenli icerik uretip paylasim yapmaya vakit bulamiyor musunuz?\n\n"
             "NELER DAHIL?\n"
@@ -28,6 +29,7 @@ PRODUCTS = [
     {
         "title": "WhatsApp ve DM Musteri Karsilama / Siparis Takip Otomasyonu",
         "price": "699.00",
+        "image_url": "https://raw.githubusercontent.com/ceosdal/ilkay-ek-gelir/main/output/shopier_covers/whatsapp-dm.png",
         "description": (
             "Gec donulen mesajlar yuzunden musteri kaybetmeye son verin.\n\n"
             "NELER DAHIL?\n"
@@ -45,6 +47,7 @@ PRODUCTS = [
     {
         "title": "KOBI ve E-Ticaret Otomatik Raporlama / Teklif Sistemi (Excel & Python)",
         "price": "899.00",
+        "image_url": "https://raw.githubusercontent.com/ceosdal/ilkay-ek-gelir/main/output/shopier_covers/raporlama-teklif.png",
         "description": (
             "Her hafta saatlerce Excel tablosu doldurmak ve teklif hazirlamak zorunda kalmayin.\n\n"
             "NELER DAHIL?\n"
@@ -75,7 +78,9 @@ def main() -> None:
             "type": "digital",
             "priceData": {"currency": "TRY", "price": item["price"]},
             "stockQuantity": 999,
-            "dispatchDuration": 0,
+            "dispatchDuration": 1,
+            "shippingPayer": "sellerPays",
+            "media": [{"type": "image", "placement": 1, "url": item["image_url"]}],
         }
         req = urllib.request.Request(
             "https://api.shopier.com/v1/products",
