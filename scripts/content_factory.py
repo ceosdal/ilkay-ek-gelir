@@ -1,17 +1,73 @@
+from __future__ import annotations
+
 import datetime
 import json
 import os
 from pathlib import Path
+from typing import Any
+
 import requests
 
+from runtime import clamp_text, ensure_dir, write_json
+
 TOPICS = [
-    "ATS uyumlu CV'de en sik yapilan 3 hata",
-    "Mulakatta 'kendinden bahset' sorusuna net cevap formulu",
-    "Excel/Sheets ile haftada 3 saat kazandiran kisayol",
-    "Yerel isletmelerin Google Haritalar'da kaybetdigi musteriler",
+    "Shopify magaza icin 30 saniyelik urun kaniti videosu",
+    "Kucuk isletmeler icin Instagram Reels ile guven olusturma",
+    "LinkedIn'de B2B lead toplamanin en hizli yolu",
+    "Google Haritalar'da daha fazla cagri aldiran yerel profil fikri",
+    "AI ile haftalik 5 icerik seri uretimi",
+    "Turkiye'de satilan dijital urun icin satis kancasi",
 ]
 
-def generate_with_gemini(topic: str, api_key: str) -> str:
+
+def build_fallback_payload(topic: str) -> dict[str, Any]:
+    caption = (
+        f"{topic} icin hizli bir sistem kur: dikkat cek, tek fayda ver, tek aksiyon iste. "
+        "Bu format organik erisimde hizli test edilebilir."
+    )
+    hashtags = ["#icertikuretim", "#sosyalmedya", "#shopify", "#satiskurgu", "#girisim"]
+    script = (
+        f"Kanca: {topic} ile ilgili en buyuk sorun, insanlarin ilk 3 saniyede durmamasidir.\n"
+        "1) Tek sorun soyle.\n"
+        "2) Tek cozum goster.\n"
+        "3) Tek CTA ver.\n"
+        "CTA: Profildeki baglantidan daha fazla ornek incele.\n"
+        + " ".join(hashtags)
+    )
+    return {
+        "format": "short_video",
+        "channel_plan": ["Instagram Reels", "TikTok", "YouTube Shorts"],
+        "script": script,
+        "caption": caption,
+        "cta": "Profildeki baglantidan ornekleri incele.",
+        "hashtags": hashtags,
+    }
+
+
+def clean_model_text(text: str) -> str:
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+    if text.lower().startswith("json"):
+        text = text[4:].strip()
+    return text
+
+
+def parse_model_payload(text: str, topic: str) -> dict[str, Any]:
+    text = clean_model_text(text)
+    try:
+        payload = json.loads(text)
+        if isinstance(payload, dict):
+            return payload
+    except Exception:
+        pass
+
+    fallback = build_fallback_payload(topic)
+    fallback["script"] = clamp_text(text, 4000) if text else fallback["script"]
+    return fallback
+
+
+def generate_with_gemini(topic: str, api_key: str) -> tuple[dict[str, Any], str]:
     models = [
         os.getenv("GEMINI_MODEL", "").strip(),
         "gemini-2.0-flash",
@@ -21,12 +77,15 @@ def generate_with_gemini(topic: str, api_key: str) -> str:
 
     prompt = (
         f"Konu: {topic}\n"
-        "Turkce 30-45 saniyelik Reels/Shorts/TikTok senaryosu yaz. "
-        "Ilk 3 saniye kanca, 3 maddelik govde, sonunda yildizdigitalstudio "
-        "Shopier profiline yonlendiren tek cumle CTA ve 5 etiket ver."
+        "Bana Turkce, organik buyume odakli, guven veren ve satisa goturen bir icerik paketi uret.\n"
+        "Sadece gecerli JSON dondur. Su alanlar zorunlu: format, channel_plan, script, caption, cta, hashtags.\n"
+        "format alanı kisa video, carousel, linkedin_post veya email olabilir.\n"
+        "script 30-45 saniyelik konusma metni olsun. caption 1-2 cumle olsun. cta tek cümle olsun.\n"
+        "hashtags alanı liste olsun ve en fazla 5 etiket icersin.\n"
+        "Ek alan olarak hook, angle ve offer ekleyebilirsin."
     )
 
-    last_err = None
+    last_err: Exception | None = None
     for model in models:
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -36,16 +95,49 @@ def generate_with_gemini(topic: str, api_key: str) -> str:
             resp = requests.post(
                 url,
                 json={"contents": [{"parts": [{"text": prompt}]}]},
-                timeout=30,
+                timeout=45,
             )
             resp.raise_for_status()
             data = resp.json()
-            return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+            raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+            return parse_model_payload(raw_text, topic), model
         except Exception as exc:
             last_err = exc
             print(f"[warn] model={model} basarisiz: {exc}")
 
-    raise RuntimeError(f"Gemini modelleri basarisiz: {last_err}")
+    fallback = build_fallback_payload(topic)
+    fallback["generation_error"] = str(last_err) if last_err else "unknown error"
+    return fallback, "fallback"
+
+
+def build_daily_content(today: str, topic: str, source: str, payload: dict[str, Any]) -> dict[str, Any]:
+    script = clamp_text(str(payload.get("script", "")).strip(), 4000)
+    caption = clamp_text(str(payload.get("caption", "")).strip(), 500)
+    cta = clamp_text(str(payload.get("cta", "")).strip(), 200)
+    hashtags = payload.get("hashtags", [])
+    if not isinstance(hashtags, list):
+        hashtags = []
+    hashtags = [clamp_text(str(tag).strip(), 40) for tag in hashtags if str(tag).strip()]
+    hashtags = hashtags[:5]
+    channel_plan = payload.get("channel_plan", ["Instagram Reels", "TikTok", "YouTube Shorts"])
+    if not isinstance(channel_plan, list):
+        channel_plan = ["Instagram Reels", "TikTok", "YouTube Shorts"]
+
+    return {
+        "date": today,
+        "source": source,
+        "topic": topic,
+        "format": payload.get("format", "short_video"),
+        "angle": payload.get("angle", "organic growth"),
+        "offer": payload.get("offer", "trusted automation and growth support"),
+        "hook": payload.get("hook", script.split("\n", 1)[0] if script else ""),
+        "script": script,
+        "caption": caption,
+        "cta": cta,
+        "hashtags": hashtags,
+        "channel_plan": channel_plan,
+    }
+
 
 def main() -> None:
     today = datetime.date.today().isoformat()
@@ -53,29 +145,25 @@ def main() -> None:
     topic = TOPICS[idx]
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
 
+    payload: dict[str, Any]
     source = "fallback"
-    script = (
-        f"Kanca: {topic} yuzunden basvurulardan donus alamiyorsun.\n"
-        "1) Unvan ve anahtar kelimeleri ilk satira koy.\n"
-        "2) Gorev yerine metrik (%, saat, adet) yaz.\n"
-        "3) Tek sayfa ve temiz hizalama kullan.\n"
-        "CTA: Hazir sablonlar icin profildeki Shopier magazasina bak.\n"
-        "#cv #kariyer #isyeri #linkedin #verimlilik"
-    )
-
     if api_key:
         try:
-            script = generate_with_gemini(topic, api_key)
-            source = "gemini"
+            payload, model = generate_with_gemini(topic, api_key)
+            source = f"gemini:{model}"
         except Exception as exc:
             print(f"[warn] fallback moduna gecildi: {exc}")
+            payload = build_fallback_payload(topic)
+    else:
+        payload = build_fallback_payload(topic)
 
-    out_dir = Path("output")
-    out_dir.mkdir(parents=True, exist_ok=True)
+    daily = build_daily_content(today, topic, source, payload)
+
+    out_dir = ensure_dir(Path("output"))
     out_file = out_dir / f"content_{today}.json"
-    payload = {"date": today, "source": source, "topic": topic, "script": script}
-    out_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(out_file, daily)
     print(f"[{source}] {out_file} yazildi.")
+
 
 if __name__ == "__main__":
     main()
