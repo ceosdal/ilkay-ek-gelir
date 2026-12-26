@@ -24,6 +24,8 @@ SCRIPTS = [
     "inbox.py",
     "approval_queue.py",
     "analytics.py",
+    "focus_planner.py",
+    "healthcheck.py",
 ]
 
 
@@ -51,6 +53,8 @@ def build_summary_md(manifest: dict[str, Any]) -> str:
     lines.append(f"- Publish item sayisi: {manifest.get('publish_plan', {}).get('item_count', 0)}")
     lines.append(f"- Inbox kaydi: {manifest.get('inbox', {}).get('count', 0)}")
     lines.append(f"- Bekleyen approval: {manifest.get('approvals', {}).get('pending_count', 0)}")
+    lines.append(f"- Healthcheck durumu: {manifest.get('healthcheck', {}).get('ok', False)}")
+    lines.append(f"- Odak konusu: {manifest.get('focus_plan', {}).get('top_topic', 'yok')}")
     lines.append(f"- Toplam not: {manifest.get('overall_note', '')}")
     lines.append("")
     lines.append("## Sonraki en iyi hamle")
@@ -223,6 +227,8 @@ def main() -> None:
     outreach = load_today_json("outreach", today)
     inbox = load_today_json("inbox", today)
     analytics = load_today_json("analytics", today)
+    focus_plan = load_today_json("focus_plan", today)
+    healthcheck = load_today_json("healthcheck", today)
 
     content_quality = score_content(content) if content else {"score": 0, "warnings": ["Content missing"]}
     scored_deals = summarize_deals(deals.get("items", []) if isinstance(deals.get("items", []), list) else [])
@@ -254,7 +260,9 @@ def main() -> None:
     signal_count = int(signals.get("count", len(signals.get("signals", []))) if isinstance(signals, dict) else 0)
     inbox_count = int(inbox.get("count", 0) if isinstance(inbox, dict) else 0)
 
-    if inbox_count > 0:
+    if isinstance(focus_plan, dict) and focus_plan.get("plan"):
+        next_best_action = f"Öncelik: {focus_plan.get('plan', [{}])[0].get('action', 'odak planını uygula')}"
+    elif inbox_count > 0:
         next_best_action = "Öncelik: inbox'taki en sıcak 5 yanıta kısa ve güven veren dönüş yap ve bunları approval queue'ya bağla."
     elif approval_summary.get("pending"):
         next_best_action = "Öncelik: bekleyen approval queue öğelerini gözden geçir ve en güçlü 3 içeriği yayınlamaya hazırla."
@@ -284,6 +292,8 @@ def main() -> None:
         "outreach": {**outreach, "leads": scored_leads, "count": lead_count},
         "inbox": inbox,
         "analytics": analytics,
+        "focus_plan": focus_plan,
+        "healthcheck": healthcheck,
         "approvals": {"pending_count": len(approval_summary.get("pending", [])), "seeded_today": len(seeded_approvals), **approval_summary},
         "warnings": warnings,
         "next_best_action": next_best_action,
