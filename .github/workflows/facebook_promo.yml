@@ -1,4 +1,4 @@
-﻿name: Facebook Auto Promo (Shopier)
+name: Facebook Auto Promo (Shopier)
 
 on:
   schedule:
@@ -27,13 +27,15 @@ jobs:
           python-version: '3.11'
       - name: Run smart 15-min Facebook promo scheduler
         run: python scripts/publish_facebook_promo.py
-      - name: Save last published slot (conflict-safe)
+      - name: Refresh daily Facebook group sales pack
+        run: python scripts/generate_fb_group_pack.py || true
+      - name: Save last published slot and daily group pack (conflict-safe)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/fb_last_slot.json || true
+          git add data/fb_last_slot.json output/DAILY_FB_GROUP_PACK.md || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update last Facebook promo slot"
-            git pull --rebase origin main || true
+            git commit -m "chore: update FB promo slot and daily group pack"
+            git pull --rebase --autostash origin main || true
             git push origin main || true
           fi

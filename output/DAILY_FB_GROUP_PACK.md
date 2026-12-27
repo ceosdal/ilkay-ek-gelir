@@ -1,58 +1,79 @@
-# Gunluk Facebook Grup Satis Paketi (27.12.2026 16:04 TR)
+# Günlük Facebook Grup Satış Paketi (27.12.2026)
 
-> Kural: Her gonderiyi gunde en fazla 2-3 ilgili gruba kopyala-yapistir yap. Direkt link koyma; yorum yapanlara asagidaki DM cevabini at (sifir ban riski, yuksek satis).
+> Kullanım: Her gönderiyi günde en fazla 2-3 ilgili gruba kopyala-yapıştır yap. Grup gönderisine doğrudan link koyma; yorum yapanlara aşağıdaki DM cevabını ilet (spam riskini düşük tutar, dönüşümü artırır). Metinler her gün otomatik değişir.
 
-## 1. Excel & PDF Raporlama / Teklif Sistemi (899 TL)
-- **Hedef Gruplar:** E-Ticaret, KOBI, Esnaf ve Isletme Sahipleri Gruplari
+## 1. Excel & PDF Raporlama / Teklif Sistemi (899 TL) (Varyasyon 3/3)
+- **Hedef Gruplar:** E-Ticaret, KOBİ, Esnaf, Üretici ve İşletme Sahipleri Grupları
+- **Yorum Anahtar Kelimesi:** `TEKLİF`
 - **Shopier Linki:** https://www.shopier.com/54707116
 
-**Gruba Atilacak Insan Dili Mesaj:**
+**Gruba Atılacak İnsan Dili Mesaj:**
 ```text
-Selamlar arkadaslar, uretim veya e-ticaret yapanlar iyi bilir: her hafta musterilere tek tek PDF teklif hazirlamak ve Excel'de kar-zarar takibi yapmak ciddi zaman yiyor.
+Küçük işletme sahipleri için ufak bir tavsiye: müşteriye WhatsApp'tan düz yazı fiyat atmak yerine logolu, kalem kalem PDF teklif atmak dönüş oranını gözle görülür şekilde artırıyor.
 
-Kendi isletmemiz icin tek tikla logolu PDF teklif cikaran ve gelir-gideri otomatik hesaplayan basit bir sistem kurduk. Excel bilen herkesin 5 dakikada kullanabilecegi bir yapi oldu.
-
-Benzer derdi yasayan ve incelemek isteyen varsa yoruma 'TEKLIF' yazsin, detayini ozelden paylasayim.
+İsterseniz bizim kullandığımız otomatik PDF teklif + kâr-zarar takip dosyasını paylaşabilirim. İncelemek isteyen yoruma 'TEKLİF' yazsın.
 ```
 
-**Yorum Yapana Atilacak DM Kapanis Mesaji:**
+**Yorum Yapana Atılacak DM Kapanış Mesajı:**
 ```text
-Merhaba, ilginiz icin tesekkurler! Bahsettigim tek tikla PDF teklif ve kar-zarar takip sistemini Shopier uzerinden aninda teslimat + Turkce kurulum rehberiyle sunuyoruz (899 TL). Incelemek isterseniz link burada: https://www.shopier.com/54707116 — Kurulumda takildiginiz yer olursa buradan destek veriyorum.
+Merhaba, ilginiz için teşekkürler! Bahsettiğim tek tıkla PDF teklif ve kâr-zarar takip sistemini Shopier üzerinden anında teslimat + Türkçe kurulum rehberiyle sunuyoruz (899 TL). İncelemek isterseniz bağlantı burada: https://www.shopier.com/54707116 — Kurulumda takıldığınız yer olursa buradan destek veriyorum.
 ```
 
-## 2. WhatsApp & DM Musteri Karsilama Otomasyonu (699 TL)
-- **Hedef Gruplar:** Instagram Satis, Butik, Klinik, Guzellik Merkezi ve Hizmet Gruplari
+## 2. WhatsApp & DM Müşteri Karşılama Otomasyonu (699 TL) (Varyasyon 1/3)
+- **Hedef Gruplar:** Instagram Satış, Butik, Klinik, Güzellik Merkezi ve Hizmet Grupları
+- **Yorum Anahtar Kelimesi:** `DM`
 - **Shopier Linki:** https://www.shopier.com/54707115
 
-**Gruba Atilacak Insan Dili Mesaj:**
+**Gruba Atılacak İnsan Dili Mesaj:**
 ```text
-Gece 23:00'te 'Fiyat nedir?' yazan musteriye sabah dondugunuzde siparisin kactigini yasayan tek ben degilimdir herhalde :)
+Gece 23:00'te 'Fiyat nedir?' yazan müşteriye sabah döndüğünüzde siparişin kaçtığını yaşayan tek ben değilimdir herhalde :)
 
-Bunu cozmek icin WhatsApp ve Instagram DM'den gelen sik sorulan sorulari 7/24 karsilayan, musteriyi sicakken siparise/randevuya yonlendiren hazir bir kurulum sablonu hazirladik. Teknik bilgi gerektirmiyor.
+Bunu çözmek için WhatsApp ve Instagram DM'den gelen sık soruları 7/24 karşılayan, müşteriyi sıcakken siparişe veya randevuya yönlendiren hazır bir kurulum şablonu hazırladık. Teknik bilgi gerektirmiyor.
 
-Isletmesinde hizli donus almak isteyen varsa yoruma 'DM' yazabilir, ornek akisi gondereyim.
+İşletmesinde hızlı dönüş almak isteyen varsa yoruma 'DM' yazabilir, örnek akışı göndereyim.
 ```
 
-**Yorum Yapana Atilacak DM Kapanis Mesaji:**
+**Yorum Yapana Atılacak DM Kapanış Mesajı:**
 ```text
-Merhaba! WhatsApp & DM 7/24 Musteri Karsilama ve Siparis Takip paketimizin tum detaylari, hazir mesaj sablonlari ve adim adim kurulum rehberi burada (699 TL, Shopier guvencesiyle aninda teslimat): https://www.shopier.com/54707115 — Aklina takilan bir sey olursa yazabilirsin.
+Merhaba! WhatsApp & DM 7/24 Müşteri Karşılama ve Sipariş Takip paketimizin tüm detayları, hazır mesaj şablonları ve adım adım kurulum rehberi burada (699 TL, Shopier güvencesiyle anında teslimat): https://www.shopier.com/54707115 — Aklınıza takılan bir soru olursa yazabilirsiniz.
 ```
 
-## 3. 7/24 Sosyal Medya Icerik Otomasyonu (499 TL)
-- **Hedef Gruplar:** Girisimcilik, Sosyal Medya Yonetimi ve Kucuk Isletme Gruplari
+## 3. 7/24 Sosyal Medya İçerik Otomasyonu (499 TL) (Varyasyon 2/3)
+- **Hedef Gruplar:** Girişimcilik, Sosyal Medya Yönetimi ve Küçük İşletme Grupları
+- **Yorum Anahtar Kelimesi:** `İÇERİK`
 - **Shopier Linki:** https://www.shopier.com/54707114
 
-**Gruba Atilacak Insan Dili Mesaj:**
+**Gruba Atılacak İnsan Dili Mesaj:**
 ```text
-Kucuk isletmelerde en cok duydugum cumle: 'Islerden vakit bulup sosyal medyada ne paylasacagimizi dusunemiyoruz.'
+Arkadaşlar selamlar, işletme sayfanıza haftalık düzenli paylaşım üretmekte zorlanıyor musunuz?
 
-Sektor bazli 30 gunluk hazir icerik takvimi + otomatik metin/gorsel uretim akisi hazirladik. Ajansa her ay yuklu butce vermeden sayfayi aktif tutmak isteyenler icin cok pratik oldu.
-
-Incelemek isteyen olursa yoruma 'ICERIK' yazsin, ozetini DM'den ileteyim.
+30 günlük kanca cümleleri, sektör şablonları ve hızlı paylaşım akışını tek pakette topladık. Detayını görmek isteyenler yoruma 'İÇERİK' bırakabilir, özelden paylaşayım.
 ```
 
-**Yorum Yapana Atilacak DM Kapanis Mesaji:**
+**Yorum Yapana Atılacak DM Kapanış Mesajı:**
 ```text
-Selamlar! 7/24 Sosyal Medya Icerik ve Paylasim Otomasyonu paketimizi buradan inceleyebilirsin (499 TL, aninda dijital teslimat + Turkce rehber): https://www.shopier.com/54707114 — Sorun olursa buradayim.
+Selamlar! 7/24 Sosyal Medya İçerik ve Paylaşım Otomasyonu paketimizi buradan inceleyebilirsiniz (499 TL, anında dijital teslimat + Türkçe rehber): https://www.shopier.com/54707114 — Sorunuz olursa buradayım.
+```
+
+## Sık Gelen Sorulara Hazır Satış Cevapları
+
+**Fiyat / Tek seferlik mi?**
+```text
+Tek seferlik ödemedir, aylık abonelik yoktur. Shopier güvencesiyle ödeme sonrası dijital paket ve Türkçe kurulum rehberi anında iletilir.
+```
+
+**Teknik bilgim yok, kurabilir miyim?**
+```text
+Kodlama bilgisi gerekmez. Paket içinde adım adım Türkçe kurulum rehberi vardır; takıldığınız bir adım olursa mesaj üzerinden kurulum desteği veriyoruz.
+```
+
+**Örnek / ekran görüntüsü görebilir miyim?**
+```text
+Tabii! İlgili Shopier ürün bağlantısında tüm paket içeriği ve kapak detayları yer alıyor. İsterseniz kendi sektörünüze nasıl uyarlanacağını 2 cümlede özetleyebilirim.
+```
+
+**Güvenilir mi / Nasıl teslim alıyorum?**
+```text
+Tüm satışlar doğrudan Shopier üzerinden kartla güvenli şekilde yapılır. Ödeme onaylandığında dosyalar ve kurulum rehberi otomatik olarak teslim edilir.
 ```
 
