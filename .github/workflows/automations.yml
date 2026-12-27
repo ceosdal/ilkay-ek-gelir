@@ -9,7 +9,6 @@ on:
     - cron: '37 14 * * *'
     - cron: '8 19 * * *'
     - cron: '43 21 * * *'
-    - cron: '0 */2 * * *'
     - cron: '30 23 * * *'
   workflow_dispatch:
 
@@ -33,9 +32,6 @@ jobs:
       OPENROUTER_TITLE: ${{ secrets.OPENROUTER_TITLE }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
-      FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
-      FACEBOOK_GRAPH_VERSION: ${{ secrets.FACEBOOK_GRAPH_VERSION }}
       SHOPIER_API_KEY: ${{ secrets.SHOPIER_API_KEY }}
       SHOPIER_AUTO_PUBLISH: "1"
 
