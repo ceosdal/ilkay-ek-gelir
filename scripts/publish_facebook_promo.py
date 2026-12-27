@@ -201,6 +201,16 @@ def publish_photo(version: str, page_id: str, token: str, image_url: str, messag
     return res.get("post_id") or res.get("id")
 
 
+def with_caption_link(message: str, url: str) -> str:
+    if url in message:
+        return message
+    lines = message.rstrip().splitlines()
+    if lines and "ilk yorumda" in lines[-1].lower():
+        lines[-1] = f"Anında dijital teslimat — Shopier güvencesiyle incele: {url}"
+        return "\n".join(lines)
+    return f"{message.rstrip()}\n\nShopier güvencesiyle incele: {url}"
+
+
 def add_first_comment(version: str, post_id: str, token: str, message: str) -> None:
     comment_url = f"https://graph.facebook.com/{version}/{post_id}/comments"
     for attempt in range(2):
@@ -208,6 +218,18 @@ def add_first_comment(version: str, post_id: str, token: str, message: str) -> N
             res = post_form(comment_url, {"message": message, "access_token": token})
             print(f"OK İLK YORUM EKLENDİ | comment_id: {res.get('id')}")
             return
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            if exc.code == 403 or "(#200)" in body:
+                print(
+                    "UYARI: İlk yorum için Meta yetkisi yok (Shopier linki açıklama metninde zaten paylaşıldı). "
+                    f"İstersen token'a pages_manage_engagement izni ekleyebilirsin. Detay: {body[:200]}"
+                )
+                return
+            if attempt == 0:
+                time.sleep(6)
+            else:
+                print(f"UYARI: İlk yorum eklenemedi (ana gönderi yayında): {exc.code} {body[:200]}")
         except Exception as exc:
             if attempt == 0:
                 time.sleep(6)
@@ -256,6 +278,7 @@ def main() -> None:
     promo = PROMOS[idx]
     v_idx = (day_num + now_tr.hour) % len(promo["variants"])
     message, comment = promo["variants"][v_idx]
+    message = with_caption_link(message, promo["url"])
 
     cover_path = Path("output/shopier_covers") / f"{promo['slug']}.png"
     video_path = Path("output/shopier_reels") / f"{promo['slug']}.mp4"

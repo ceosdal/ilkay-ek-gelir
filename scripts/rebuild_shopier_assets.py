@@ -162,7 +162,7 @@ def build_reel_video(p: dict) -> Path | None:
         ("SORUN", p["hook"], "Çözümü 10 saniyede görün", False),
         ("NEDEN ÖNEMLİ?", p["pain"], p["title"], False),
         (p["title"], "", p["subtitle"], True),
-        ("ANINDA DİJİTAL TESLİMAT", f"{p['price']}\nShopier Güvencesiyle", "Satın alma linki ilk yorumda", False),
+        ("ANINDA DİJİTAL TESLİMAT", f"{p['price']}\nShopier Güvencesiyle", "Sipariş linki açıklamada", False),
     ]
     tmp_files: list[Path] = []
     out_mp4 = REELS_DIR / f"{p['slug']}.mp4"
