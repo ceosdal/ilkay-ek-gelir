@@ -14,6 +14,16 @@ def main() -> None:
 
     root = Path(__file__).resolve().parents[1]
     mem = StudioMemory(root / "data" / "yildiz_studio_memory.json")
+    import time
+    MIN_PUBLISH_GAP_SEC = int((__import__("os").getenv("FB_MIN_GAP_MINUTES", "150") or "150")) * 60
+    last_pub = float(mem.data.get("last_publish_ts", 0.0) or 0.0)
+    if not args.dry_run and last_pub > 0 and (time.time() - last_pub) < MIN_PUBLISH_GAP_SEC:
+        rem = int((MIN_PUBLISH_GAP_SEC - (time.time() - last_pub)) // 60)
+        print(f"[YildizStudio] SOGUMA KILIDI: Son yayindan beri kisa sure gecti (~{rem} dk kaldi). Analiz/hazirlik tamamlandi.")
+        mem.data["last_tick_ts"] = time.time()
+        mem.save()
+        return
+    
     pack = produce_package(root / "output" / "yildiz_studio", mem)
     ep = pack["episode"]
 
@@ -36,6 +46,7 @@ def main() -> None:
             print("[YildizStudio] FB STORY UYARI:", exc)
 
         mem.data["day_counter"] = ep.day_num + 1
+        mem.data["last_publish_ts"] = time.time()
         mem.save()
 
 
