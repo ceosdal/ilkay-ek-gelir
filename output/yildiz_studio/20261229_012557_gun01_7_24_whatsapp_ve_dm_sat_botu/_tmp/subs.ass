@@ -1,0 +1,62 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Yildiz,Noto Sans,60,&H00FFFFFF,&H00EED322,&H00000000,&H99050816,1,0,0,0,100,100,0,0,1,5,3,2,72,148,380,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.48,Yildiz,,0,0,0,,{\c&H00EED322&}Sıfırdan{\c&H00FFFFFF&} on dört
+Dialogue: 0,0:00:00.48,0:00:00.95,Yildiz,,0,0,0,,Sıfırdan {\c&H00EED322&}on{\c&H00FFFFFF&} dört
+Dialogue: 0,0:00:00.95,0:00:01.43,Yildiz,,0,0,0,,Sıfırdan on {\c&H00EED322&}dört{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.43,0:00:01.91,Yildiz,,0,0,0,,{\c&H00EED322&}günde{\c&H00FFFFFF&} kendi yapay
+Dialogue: 0,0:00:01.91,0:00:02.38,Yildiz,,0,0,0,,günde {\c&H00EED322&}kendi{\c&H00FFFFFF&} yapay
+Dialogue: 0,0:00:02.38,0:00:02.86,Yildiz,,0,0,0,,günde kendi {\c&H00EED322&}yapay{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.86,0:00:03.33,Yildiz,,0,0,0,,{\c&H00EED322&}zeka{\c&H00FFFFFF&} otomasyon stüdyomu
+Dialogue: 0,0:00:03.33,0:00:03.81,Yildiz,,0,0,0,,zeka {\c&H00EED322&}otomasyon{\c&H00FFFFFF&} stüdyomu
+Dialogue: 0,0:00:03.81,0:00:04.29,Yildiz,,0,0,0,,zeka otomasyon {\c&H00EED322&}stüdyomu{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.29,0:00:04.76,Yildiz,,0,0,0,,{\c&H00EED322&}kuruyorum.{\c&H00FFFFFF&} Gün 1.
+Dialogue: 0,0:00:04.76,0:00:05.24,Yildiz,,0,0,0,,kuruyorum. {\c&H00EED322&}Gün{\c&H00FFFFFF&} 1.
+Dialogue: 0,0:00:05.24,0:00:05.72,Yildiz,,0,0,0,,kuruyorum. Gün {\c&H00EED322&}1.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.86,0:00:06.23,Yildiz,,0,0,0,,{\c&H00EED322&}Bir{\c&H00FFFFFF&} işletmeye gece
+Dialogue: 0,0:00:06.23,0:00:06.60,Yildiz,,0,0,0,,Bir {\c&H00EED322&}işletmeye{\c&H00FFFFFF&} gece
+Dialogue: 0,0:00:06.60,0:00:06.98,Yildiz,,0,0,0,,Bir işletmeye {\c&H00EED322&}gece{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.98,0:00:07.35,Yildiz,,0,0,0,,{\c&H00EED322&}yazan{\c&H00FFFFFF&} müşteriye sabah
+Dialogue: 0,0:00:07.35,0:00:07.72,Yildiz,,0,0,0,,yazan {\c&H00EED322&}müşteriye{\c&H00FFFFFF&} sabah
+Dialogue: 0,0:00:07.72,0:00:08.10,Yildiz,,0,0,0,,yazan müşteriye {\c&H00EED322&}sabah{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.10,0:00:08.47,Yildiz,,0,0,0,,{\c&H00EED322&}dönüldüğünde{\c&H00FFFFFF&} satış çoktan
+Dialogue: 0,0:00:08.47,0:00:08.84,Yildiz,,0,0,0,,dönüldüğünde {\c&H00EED322&}satış{\c&H00FFFFFF&} çoktan
+Dialogue: 0,0:00:08.84,0:00:09.22,Yildiz,,0,0,0,,dönüldüğünde satış {\c&H00EED322&}çoktan{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.22,0:00:09.59,Yildiz,,0,0,0,,{\c&H00EED322&}rakibe{\c&H00FFFFFF&} gitmiş oluyor.
+Dialogue: 0,0:00:09.59,0:00:09.96,Yildiz,,0,0,0,,rakibe {\c&H00EED322&}gitmiş{\c&H00FFFFFF&} oluyor.
+Dialogue: 0,0:00:09.96,0:00:10.34,Yildiz,,0,0,0,,rakibe gitmiş {\c&H00EED322&}oluyor.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.48,0:00:10.91,Yildiz,,0,0,0,,{\c&H00EED322&}Bugün{\c&H00FFFFFF&} Yıldız Digital
+Dialogue: 0,0:00:10.91,0:00:11.34,Yildiz,,0,0,0,,Bugün {\c&H00EED322&}Yıldız{\c&H00FFFFFF&} Digital
+Dialogue: 0,0:00:11.34,0:00:11.78,Yildiz,,0,0,0,,Bugün Yıldız {\c&H00EED322&}Digital{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.78,0:00:12.21,Yildiz,,0,0,0,,{\c&H00EED322&}Studio'da{\c&H00FFFFFF&} WhatsApp ve
+Dialogue: 0,0:00:12.21,0:00:12.64,Yildiz,,0,0,0,,Studio'da {\c&H00EED322&}WhatsApp{\c&H00FFFFFF&} ve
+Dialogue: 0,0:00:12.64,0:00:13.07,Yildiz,,0,0,0,,Studio'da WhatsApp {\c&H00EED322&}ve{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.07,0:00:13.51,Yildiz,,0,0,0,,{\c&H00EED322&}DM'den{\c&H00FFFFFF&} 7/24 satış
+Dialogue: 0,0:00:13.51,0:00:13.94,Yildiz,,0,0,0,,DM'den {\c&H00EED322&}7/24{\c&H00FFFFFF&} satış
+Dialogue: 0,0:00:13.94,0:00:14.37,Yildiz,,0,0,0,,DM'den 7/24 {\c&H00EED322&}satış{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.37,0:00:14.80,Yildiz,,0,0,0,,{\c&H00EED322&}kapatan{\c&H00FFFFFF&} AI asistanı
+Dialogue: 0,0:00:14.80,0:00:15.24,Yildiz,,0,0,0,,kapatan {\c&H00EED322&}AI{\c&H00FFFFFF&} asistanı
+Dialogue: 0,0:00:15.24,0:00:15.67,Yildiz,,0,0,0,,kapatan AI {\c&H00EED322&}asistanı{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.67,0:00:16.10,Yildiz,,0,0,0,,{\c&H00EED322&}tamamladım.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.24,0:00:16.65,Yildiz,,0,0,0,,{\c&H00EED322&}Kendi{\c&H00FFFFFF&} işletmen için
+Dialogue: 0,0:00:16.65,0:00:17.06,Yildiz,,0,0,0,,Kendi {\c&H00EED322&}işletmen{\c&H00FFFFFF&} için
+Dialogue: 0,0:00:17.06,0:00:17.47,Yildiz,,0,0,0,,Kendi işletmen {\c&H00EED322&}için{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.47,0:00:17.87,Yildiz,,0,0,0,,{\c&H00EED322&}canlı{\c&H00FFFFFF&} demo görmek
+Dialogue: 0,0:00:17.87,0:00:18.28,Yildiz,,0,0,0,,canlı {\c&H00EED322&}demo{\c&H00FFFFFF&} görmek
+Dialogue: 0,0:00:18.28,0:00:18.69,Yildiz,,0,0,0,,canlı demo {\c&H00EED322&}görmek{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.69,0:00:19.10,Yildiz,,0,0,0,,{\c&H00EED322&}istiyorsan{\c&H00FFFFFF&} yoruma OTOMASYON
+Dialogue: 0,0:00:19.10,0:00:19.51,Yildiz,,0,0,0,,istiyorsan {\c&H00EED322&}yoruma{\c&H00FFFFFF&} OTOMASYON
+Dialogue: 0,0:00:19.51,0:00:19.92,Yildiz,,0,0,0,,istiyorsan yoruma {\c&H00EED322&}OTOMASYON{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.92,0:00:20.32,Yildiz,,0,0,0,,{\c&H00EED322&}yaz,{\c&H00FFFFFF&} DM'den ileteyim.
+Dialogue: 0,0:00:20.32,0:00:20.73,Yildiz,,0,0,0,,yaz, {\c&H00EED322&}DM'den{\c&H00FFFFFF&} ileteyim.
+Dialogue: 0,0:00:20.73,0:00:21.14,Yildiz,,0,0,0,,yaz, DM'den {\c&H00EED322&}ileteyim.{\c&H00FFFFFF&}

@@ -285,13 +285,24 @@ def _search_pixabay_film(query: str, used: set[str], api_key: str) -> tuple[str,
                 t_words = {w for w in re.findall(r"[a-z]+", tags_l) if len(w) > 2}
                 rel = len(q_words & t_words)
                 vids = hit.get("videos") or {}
+                best = None
                 for tier in ("large", "medium", "small"):
                     item = vids.get(tier) or {}
                     url = str(item.get("url") or "").strip()
                     w = int(item.get("width") or 0)
-                    if url and w >= 720:
-                        scored.append((rel * 1000 + min(w, 1920), vid, url))
+                    if url and w >= 1080:
+                        best = (rel * 1000 + 2200 + min(w, 3840), vid, url)
                         break
+                if best is None:
+                    for tier in ("medium", "large", "small"):
+                        item = vids.get(tier) or {}
+                        url = str(item.get("url") or "").strip()
+                        w = int(item.get("width") or 0)
+                        if url and w >= 720:
+                            best = (rel * 1000 + min(w, 1920), vid, url)
+                            break
+                if best is not None:
+                    scored.append(best)
             if scored:
                 scored.sort(key=lambda x: x[0], reverse=True)
                 return scored[0][1], scored[0][2]
@@ -441,7 +452,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Yildiz,Noto Sans,56,&H00FFFFFF,&H00EED322,&H00000000,&H70000000,1,0,0,0,100,100,0,0,1,4,2,2,72,148,385,1
+Style: Yildiz,Noto Sans,60,&H00FFFFFF,&H00EED322,&H00000000,&H99050816,1,0,0,0,100,100,0,0,1,5,3,2,72,148,380,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"""]
@@ -667,7 +678,7 @@ def produce_package(out_root: Path, mem: StudioMemory) -> dict[str, Any]:
         "-vf", f"ass={ass_path.name},format=yuv420p",
         "-map", "0:v:0", "-map", "1:a:0",
         "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1", "-pix_fmt", "yuv420p",
-        "-crf", "19", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+        "-crf", "17", "-preset", "slow", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
         "-movflags", "+faststart", "-shortest", str(reel_path),
     ], cwd=tmp)
 
@@ -683,6 +694,10 @@ def produce_package(out_root: Path, mem: StudioMemory) -> dict[str, Any]:
         f"Kendi işletmen için canlı demo görmek istiyorsan yoruma OTOMASYON yaz, DM'den ileteyim.\n\n"
         f"{' '.join(ep.hashtags)}"
     )
+    if not reel_path.exists() or reel_path.stat().st_size < 1_000_000:
+        raise RuntimeError("QA Hatasi: Reel dosyasi eksik veya dusuk boyutlu.")
+    if not post_path.exists() or post_path.stat().st_size < 100_000:
+        raise RuntimeError("QA Hatasi: Post gorseli eksik veya bozuk.")
     dur_total = round(_ffprobe_dur(reel_path), 2)
     if dur_total < 12.0 or dur_total > 45.0:
         raise RuntimeError(f"QA Hatasi: Video suresi uygun degil ({dur_total} sn)")
