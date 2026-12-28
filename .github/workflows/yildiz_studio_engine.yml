@@ -1,0 +1,54 @@
+name: Yildiz Digital Studio 7/24 Facebook Engine
+
+on:
+  schedule:
+    - cron: '0 7,10,14,18 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Calisma modu (full veya dry_run)'
+        required: false
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - dry_run
+
+permissions:
+  contents: write
+
+jobs:
+  run_yildiz_studio:
+    runs-on: ubuntu-latest
+    env:
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID || secrets.FACEBOOK_PAGE_ID }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN || secrets.FACEBOOK_PAGE_ACCESS_TOKEN || secrets.FB_ACCESS_TOKEN }}
+      META_GRAPH_VERSION: ${{ secrets.META_GRAPH_VERSION || 'v21.0' }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core
+      - name: Install Python deps
+        run: pip install -q requests pillow edge-tts
+      - name: Run Yildiz Digital Studio Engine
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "dry_run" ]; then
+            python -m yildiz_studio.runner --dry-run
+          else
+            python -m yildiz_studio.runner
+          fi
+      - name: Save Studio Memory
+        if: always()
+        run: |
+          git config user.name "yildiz-studio-bot"
+          git config user.email "bot@yildizdigital.studio"
+          git add data/yildiz_studio_memory.json || true
+          git diff --cached --quiet || git commit -m "chore: update yildiz studio memory"
+          git push || true
