@@ -1,19 +1,17 @@
-# Günlük Facebook Grup Satış Paketi (31.12.2026)
+# Günlük Facebook Grup Satış Paketi (01.01.2027)
 
 > Kullanım: Her gönderiyi günde en fazla 2-3 ilgili gruba kopyala-yapıştır yap. Grup gönderisine doğrudan link koyma; yorum yapanlara aşağıdaki DM cevabını ilet (spam riskini düşük tutar, dönüşümü artırır). Metinler her gün otomatik değişir.
 
-## 1. Excel & PDF Raporlama / Teklif Sistemi (899 TL) (Varyasyon 1/3)
+## 1. Excel & PDF Raporlama / Teklif Sistemi (899 TL) (Varyasyon 3/3)
 - **Hedef Gruplar:** E-Ticaret, KOBİ, Esnaf, Üretici ve İşletme Sahipleri Grupları
 - **Yorum Anahtar Kelimesi:** `TEKLİF`
 - **Shopier Linki:** https://www.shopier.com/54707116
 
 **Gruba Atılacak İnsan Dili Mesaj:**
 ```text
-Selamlar arkadaşlar, üretim veya e-ticaret yapanlar iyi bilir: her hafta müşterilere tek tek PDF teklif hazırlamak ve Excel'de kâr-zarar takibi yapmak ciddi zaman yiyor.
+Küçük işletme sahipleri için ufak bir tavsiye: müşteriye WhatsApp'tan düz yazı fiyat atmak yerine logolu, kalem kalem PDF teklif atmak dönüş oranını gözle görülür şekilde artırıyor.
 
-Kendi düzenimiz için tek tıkla logolu PDF teklif çıkaran ve gelir-gideri otomatik hesaplayan sade bir sistem kurduk. Temel Excel bilen herkes 5 dakikada kullanabiliyor.
-
-Benzer derdi yaşayan ve incelemek isteyen varsa yoruma 'TEKLİF' yazsın, detayını özelden paylaşayım.
+İsterseniz bizim kullandığımız otomatik PDF teklif + kâr-zarar takip dosyasını paylaşabilirim. İncelemek isteyen yoruma 'TEKLİF' yazsın.
 ```
 
 **Yorum Yapana Atılacak DM Kapanış Mesajı:**
@@ -21,16 +19,18 @@ Benzer derdi yaşayan ve incelemek isteyen varsa yoruma 'TEKLİF' yazsın, detay
 Merhaba, ilginiz için teşekkürler! Bahsettiğim tek tıkla PDF teklif ve kâr-zarar takip sistemini Shopier üzerinden anında teslimat + Türkçe kurulum rehberiyle sunuyoruz (899 TL). İncelemek isterseniz bağlantı burada: https://www.shopier.com/54707116 — Kurulumda takıldığınız yer olursa buradan destek veriyorum.
 ```
 
-## 2. WhatsApp & DM Müşteri Karşılama Otomasyonu (699 TL) (Varyasyon 2/3)
+## 2. WhatsApp & DM Müşteri Karşılama Otomasyonu (699 TL) (Varyasyon 1/3)
 - **Hedef Gruplar:** Instagram Satış, Butik, Klinik, Güzellik Merkezi ve Hizmet Grupları
 - **Yorum Anahtar Kelimesi:** `DM`
 - **Shopier Linki:** https://www.shopier.com/54707115
 
 **Gruba Atılacak İnsan Dili Mesaj:**
 ```text
-Selamlar, DM ve WhatsApp'tan her gün aynı 'Kargo ne kadar?', 'Fiyat alabilir miyim?', 'Adres neresi?' sorularına tek tek yazmak yerine hazır karşılama akışı kullanan var mı?
+Gece 23:00'te 'Fiyat nedir?' yazan müşteriye sabah döndüğünüzde siparişin kaçtığını yaşayan tek ben değilimdir herhalde :)
 
-Biz işletmeler için dakikalar içinde kurulabilen bir karşılama ve müşteri takip paketi çıkardık. İncelemek isteyenler yoruma 'DM' yazabilir, detayını özelden atayım.
+Bunu çözmek için WhatsApp ve Instagram DM'den gelen sık soruları 7/24 karşılayan, müşteriyi sıcakken siparişe veya randevuya yönlendiren hazır bir kurulum şablonu hazırladık. Teknik bilgi gerektirmiyor.
+
+İşletmesinde hızlı dönüş almak isteyen varsa yoruma 'DM' yazabilir, örnek akışı göndereyim.
 ```
 
 **Yorum Yapana Atılacak DM Kapanış Mesajı:**
@@ -38,16 +38,16 @@ Biz işletmeler için dakikalar içinde kurulabilen bir karşılama ve müşteri
 Merhaba! WhatsApp & DM 7/24 Müşteri Karşılama ve Sipariş Takip paketimizin tüm detayları, hazır mesaj şablonları ve adım adım kurulum rehberi burada (699 TL, Shopier güvencesiyle anında teslimat): https://www.shopier.com/54707115 — Aklınıza takılan bir soru olursa yazabilirsiniz.
 ```
 
-## 3. 7/24 Sosyal Medya İçerik Otomasyonu (499 TL) (Varyasyon 3/3)
+## 3. 7/24 Sosyal Medya İçerik Otomasyonu (499 TL) (Varyasyon 2/3)
 - **Hedef Gruplar:** Girişimcilik, Sosyal Medya Yönetimi ve Küçük İşletme Grupları
 - **Yorum Anahtar Kelimesi:** `İÇERİK`
 - **Shopier Linki:** https://www.shopier.com/54707114
 
 **Gruba Atılacak İnsan Dili Mesaj:**
 ```text
-Sosyal medya ajansına bütçe ayırmak istemeyen esnaf ve KOBİ'ler için pratik bir not: düzenli içerik için her gün sıfırdan düşünmek yerine hazır 30 günlük şablon takvim kullanmak işi çok hızlandırıyor.
+Arkadaşlar selamlar, işletme sayfanıza haftalık düzenli paylaşım üretmekte zorlanıyor musunuz?
 
-Hazırladığımız sistemi incelemek isteyenler yoruma 'İÇERİK' yazsın, mesajdan ileteyim.
+30 günlük kanca cümleleri, sektör şablonları ve hızlı paylaşım akışını tek pakette topladık. Detayını görmek isteyenler yoruma 'İÇERİK' bırakabilir, özelden paylaşayım.
 ```
 
 **Yorum Yapana Atılacak DM Kapanış Mesajı:**
